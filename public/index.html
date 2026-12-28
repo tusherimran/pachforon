@@ -2963,6 +2963,10 @@ function sortedAreas(){
 }
 var lastCartRemovedAt = 0;
 var lastCartPriceChangedAt = 0;
+/* শেষ তাজা মেনু যাচাই কখন শুরু ও শেষ হয়েছে। কার্ট খুললেই পেছনে
+   যাচাই চলে, অর্ডারের সময় সেটা শেষ থাকলে আর অপেক্ষা নয়। */
+var lastMenuCheckStartedAt = 0;
+var lastMenuVerifiedAt = 0;
 function pruneCart(){
   var removed = [];
   Object.keys(cart).forEach(function(id){
@@ -3558,6 +3562,9 @@ function openDrawer(){
   drawer.setAttribute("aria-hidden","false");
   syncScrollLock();
   maybePrefetchOrderNumber();
+  /* ঠিকানার পেজে ঢুকলেই পেছনে তাজা মেনু যাচাই, যাতে অর্ডার
+     বাটনে চাপ দিলে থেমে না থেকে সরাসরি পাঠানো শুরু হয় */
+  if(typeof loadMenuFromApi === "function") loadMenuFromApi();
   $("closeCart").focus({ preventScroll:true });
 }
 function closeDrawer(){
@@ -4203,16 +4210,19 @@ function applyRecoveredOrderNumber(placedAt, num){
   return true;
 }
 
-/* অর্ডার পাঠানোর পর সফল পেজের আগে সার্ভারে যাচাই: no-cors POST এর
-   উত্তর পড়া যায় না, সার্ভার অর্ডার ফিরিয়ে দিলেও আগে সফল পেজ
-   দেখাত, কাস্টমারের অর্ডার হারিয়ে যেত। এখন ফোন ও মোট দিয়ে
-   order_number_lookup এ খোঁজা হয়, পাঠানোর সময়ের আগের অর্ডার
-   বাদ দিতে since পাঠানো হয়, পাওয়া নম্বর order_status_check এ
-   ফোনসহ মিলিয়ে তবেই সফল। রিজার্ভ করা নম্বর সার্ভার বদলে দিলে
-   আসল নম্বরটাই ফেরত আসে। সার্ভার ধীর বলে কয়েকবার চেষ্টা হয়।
-   যাচাই না হলে null, কার্ট অক্ষত রেখে আবার চেষ্টা বা WhatsApp। */
+/* সফল পেজের আগে সার্ভারে যাচাই: no-cors POST এর উত্তর পড়া
+   যায় না, সার্ভার অর্ডার ফিরিয়ে দিলেও আগে সফল পেজ দেখাত,
+   কাস্টমারের অর্ডার হারিয়ে যেত। যাচাই POST শেষ হওয়ার অপেক্ষা
+   না করে পাশাপাশি চলে, সার্ভারে ডাকটা POST এর পরেই সারিতে
+   থাকে বলে অর্ডার জমা হলেই মিলে যায়। রিজার্ভ নম্বর থাকলে
+   order_status_check এ নম্বর ও ফোন, না থাকলে বা না মিললে
+   order_number_lookup এ ফোন, মোট ও পাঠানোর সময় মিলিয়ে তবেই
+   সফল। যাচাই না হলে null, কার্ট অক্ষত রেখে আবার চেষ্টা বা
+   WhatsApp। */
 function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
-  var delays = [0, 2500, 5000, 8000, 12000];
+  /* বিরতি ছোট: প্রতিটি চেষ্টা নিজেই সার্ভারে কয়েক সেকেন্ড নেয়,
+     তার ওপর লম্বা বিরতি দিলে অযথা দেরি হয়। */
+  var delays = [0, 1200, 2500, 4000, 7000];
   var attempt = 0;
   var done = false;
   function finish(num){
@@ -4234,22 +4244,28 @@ function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
         else next();
       });
   }
-  function tryOnce(){
-    if(done) return;
+  function lookup(next){
+    /* ফোন, মোট আর পাঠানোর সময় মিললেই অর্ডার জমা নিশ্চিত,
+       আলাদা করে status যাচাইয়ের আরেকটা ডাক লাগে না।
+       সার্ভার রিজার্ভ নম্বর বদলে দিলে আসল নম্বরটাই ফেরত আসে। */
     lastOrderJsonp(API_URL + "?action=order_number_lookup&phone=" +
       encodeURIComponent(phone) + "&total=" + encodeURIComponent(total) +
-      "&since=" + encodeURIComponent(sentAt - 120000), function(data){
+      "&since=" + encodeURIComponent(sentAt - 30000), function(data){
       var n = data && data.ok === true && data.found === true
         ? Number(data.orderNumber) : NaN;
-      if(isFinite(n) && Math.floor(n) === n && n >= 1000){
-        checkStatus(n, retry);
-        return;
-      }
-      /* মোট মেলেনি হতে পারে, যেমন কুপনে সার্ভারের মোট আলাদা।
-         রিজার্ভ নম্বর আর ফোন মিললে অর্ডার জমা হয়েছে নিশ্চিত। */
-      if(orderNumber != null) checkStatus(orderNumber, retry);
-      else retry();
+      if(isFinite(n) && Math.floor(n) === n && n >= 1000) finish(n);
+      else next();
     });
+  }
+  function tryOnce(){
+    if(done) return;
+    /* রিজার্ভ নম্বর হাতে থাকলে সরাসরি ওই নম্বর আর ফোন মিলিয়ে
+       এক ডাকেই যাচাই। প্রথম চেষ্টায় না মিললে, যেমন সার্ভার নম্বর
+       বদলে দিলে বা মোট আলাদা হলে, পরের চেষ্টা থেকে lookup-ও হয়। */
+    if(orderNumber != null){
+      if(attempt === 0) checkStatus(orderNumber, retry);
+      else checkStatus(orderNumber, function(){ lookup(retry); });
+    } else lookup(retry);
   }
   setTimeout(tryOnce, delays[0]);
 }
@@ -4427,9 +4443,16 @@ $("orderBtn").addEventListener("click", function(){
   ordering = true;
   var btn0 = $("orderBtn");
   btn0.disabled = true;
-  /* মেনু যাচাই পেছনে হয়, কাস্টমারকে দেখানো হয় না, বাটনে আগের লেখাই থাকে */
-  var checkStartedAt = Date.now();
-  loadMenuFromApi(function(){
+  /* মেনু যাচাই পেছনে হয়, কাস্টমারকে দেখানো হয় না, বাটনে আগের লেখাই থাকে।
+     কার্ট খোলার সময়ের যাচাই শেষ হয়ে থাকলে আর অপেক্ষা নয়,
+     সরাসরি পাঠানোর অ্যানিমেশন আসবে। যাচাই পুরনো হলে বা
+     তখনো চললে সেটা শেষ হলেই এগোবে। */
+  var menuFresh = lastMenuVerifiedAt > 0 &&
+    (Date.now() - lastMenuVerifiedAt) < 45000;
+  var checkInFlight = typeof menuLoadInFlight !== "undefined" && menuLoadInFlight;
+  var checkStartedAt = (menuFresh || checkInFlight) && lastMenuCheckStartedAt
+    ? lastMenuCheckStartedAt : Date.now();
+  function afterMenuCheck(){
     function stopOrder(message){
       ordering = false;
       btn0.disabled = cartCount() === 0 || !deliveryOpen;
@@ -4440,10 +4463,12 @@ $("orderBtn").addEventListener("click", function(){
       if(message) toast(message);
     }
     if(lastCartRemovedAt >= checkStartedAt){
+      lastCartRemovedAt = 0;
       stopOrder("কার্টের কোনো খাবার এখন পাওয়া যাচ্ছে না, কার্ট দেখে আবার অর্ডার করুন।");
       return;
     }
     if(lastCartPriceChangedAt >= checkStartedAt){
+      lastCartPriceChangedAt = 0;
       stopOrder("কার্টের দাম বদলেছে, নতুন মোট দেখে আবার অর্ডার করুন।");
       return;
     }
@@ -4540,15 +4565,19 @@ $("orderBtn").addEventListener("click", function(){
   }
 
   var orderSentAt = Date.now();
+  var postFailed = false;
   fetch(API_URL, {
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
-  }).then(function(){
-    /* no-cors এ response পড়া যায় না, তাই সার্ভারে যাচাই করে তবেই
-       সফল পেজ। যাচাই না হলে কার্ট অক্ষত, আবার চেষ্টা বা WhatsApp। */
-    $("orderBtnText").textContent = "অর্ডার যাচাই হচ্ছে…";
+  }).catch(function(){ postFailed = true; });
+  /* যাচাই POST শেষ হওয়ার অপেক্ষা করে না। 1 সেকেন্ড পরে শুরু হয়
+     যাতে POST আগে সার্ভারে পৌঁছে সারিতে এগিয়ে থাকে, তারপর
+     যাচাইয়ের ডাক অর্ডার জমা হওয়ার সঙ্গে সঙ্গেই মিলে যায়।
+     no-cors এ response পড়া যায় না, তাই যাচাই ছাড়া সফল পেজ নয়।
+     যাচাই না হলে কার্ট অক্ষত, আবার চেষ্টা বা WhatsApp। */
+  setTimeout(function(){
     verifyPlacedOrder(orderNumber, phone, orderGrandTotal, orderSentAt, function(verifiedNumber){
     if(verifiedNumber == null){
       finishOrder();
@@ -4556,7 +4585,8 @@ $("orderBtn").addEventListener("click", function(){
       $("orderErrorText").innerHTML = "দুঃখিত, অর্ডারটি নিশ্চিত করা যায়নি। কার্ট ঠিক আছে, আবার চেষ্টা করুন অথবা WhatsApp এ অর্ডারটি পাঠিয়ে দিন (WhatsApp খুললে সবুজ <b>Send / পাঠান</b> বাটন চাপতে হবে)।";
       $("orderErrorWa").href = waUrl;
       $("orderError").classList.add("show");
-      toast("অর্ডার নিশ্চিত করা যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।");
+      toast(postFailed ? "অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।" :
+        "অর্ডার নিশ্চিত করা যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।");
       maybePrefetchOrderNumber();
       return;
     }
@@ -4604,17 +4634,11 @@ $("orderBtn").addEventListener("click", function(){
     ov.classList.add("play");
     $("riderHome").focus({ preventScroll:true });
     });
-  }).catch(function(){
-    /* নেটওয়ার্ক পুরোপুরি ফেল — কার্ট অক্ষত, WhatsApp অপশন সামনে */
-    finishOrder();
-    hideSendingOverlay();
-    $("orderErrorWa").href = waUrl;
-    $("orderError").classList.add("show");
-    toast("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।");
-    maybePrefetchOrderNumber();
+  }, 1000);
   });
-  });
-  });
+  }
+  if(menuFresh) afterMenuCheck();
+  else loadMenuFromApi(afterMenuCheck);
 });
 </script>
 
@@ -4844,6 +4868,7 @@ function loadMenuFromApi(doneCb){
   if(typeof doneCb === "function") menuLoadCallbacks.push(doneCb);
   if(menuLoadInFlight) return;
   menuLoadInFlight = true;
+  lastMenuCheckStartedAt = Date.now();
   var cbName = "pfMenuCb" + Date.now() + Math.floor(Math.random() * 100000);
   var script = document.createElement("script");
   var done = false;
@@ -4851,6 +4876,7 @@ function loadMenuFromApi(doneCb){
     if(done) return;
     done = true;
     menuLoadInFlight = false;
+    if(ok) lastMenuVerifiedAt = Date.now();
     try{ delete window[cbName]; }catch(e){ window[cbName] = undefined; }
     if(script.parentNode) script.parentNode.removeChild(script);
     var callbacks = menuLoadCallbacks;
