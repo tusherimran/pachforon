@@ -2880,8 +2880,18 @@ function sortedAreas(){
     try{ return (x.union || "").localeCompare(y.union || "", "bn"); }catch(e){ return 0; }
   });
 }
+var lastCartRemovedAt = 0;
+var lastCartPriceChangedAt = 0;
 function pruneCart(){
-  Object.keys(cart).forEach(function(id){ var it = itemById(id); if(!it || it.available === false) delete cart[id]; });
+  var removed = [];
+  Object.keys(cart).forEach(function(id){
+    var it = itemById(id);
+    if(!it || it.available === false){
+      removed.push(it ? it.name : id);
+      delete cart[id];
+    }
+  });
+  return removed;
 }
 function cartCount(){ var c=0; for(var k in cart) c+=cart[k]; return c; }
 function cartTotal(){ var t=0; for(var k in cart){ var it=itemById(k); if(it) t+=it.price*cart[k]; } return t; }
@@ -4324,8 +4334,47 @@ $("orderBtn").addEventListener("click", function(){
   ordering = true;
   var btn0 = $("orderBtn");
   btn0.disabled = true;
-  $("orderBtnText").textContent = "অর্ডার পাঠানো হচ্ছে…";
-  showSendingOverlay();
+  $("orderBtnText").textContent = "মেনু যাচাই হচ্ছে…";
+  var checkStartedAt = Date.now();
+  loadMenuFromApi(function(){
+    function stopOrder(message){
+      ordering = false;
+      btn0.disabled = cartCount() === 0 || !deliveryOpen;
+      $("orderBtnText").textContent = deliveryOpen ? "অর্ডার করুন" :
+        (deliveryOffMode() ? "আজ ডেলিভারি বন্ধ" : "হোম ডেলিভারি বন্ধ আছে");
+      renderCartBar(false);
+      renderDrawer();
+      if(message) toast(message);
+    }
+    if(lastCartRemovedAt >= checkStartedAt){
+      stopOrder("কার্টের কোনো খাবার এখন পাওয়া যাচ্ছে না, কার্ট দেখে আবার অর্ডার করুন।");
+      return;
+    }
+    if(lastCartPriceChangedAt >= checkStartedAt){
+      stopOrder("কার্টের দাম বদলেছে, নতুন মোট দেখে আবার অর্ডার করুন।");
+      return;
+    }
+    pruneCart();
+    if(cartCount() === 0){
+      stopOrder("কার্ট খালি হয়ে গেছে, আবার খাবার যোগ করুন।");
+      return;
+    }
+    if(!updateOpenState()){
+      stopOrder(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" :
+        "হোম ডেলিভারি এখন বন্ধ আছে, " + formatHours(S.deliveryHours) + " অর্ডার করা যাবে");
+      return;
+    }
+    if(minOrderShortfall() > 0){
+      ordering = false;
+      btn0.disabled = false;
+      $("orderBtnText").textContent = "অর্ডার করুন";
+      showMinOrderPopup();
+      return;
+    }
+    di = deliveryInfo();
+    successAreaName = successVillageName();
+    $("orderBtnText").textContent = "অর্ডার পাঠানো হচ্ছে…";
+    showSendingOverlay();
   obtainOrderNumber(function(orderNumber){
   var sub = cartTotal();
   var discount = couponDiscount(sub);
@@ -4472,12 +4521,14 @@ $("orderBtn").addEventListener("click", function(){
     maybePrefetchOrderNumber();
   });
   });
+  });
 });
 </script>
 
 <script>
 /* ================= লাইভ API (মেনু/এলাকা/সেটিংস) ================= */
 function refreshAll(){
+  var scrollY = window.scrollY || window.pageYOffset || 0;
   applyBranding();
   renderMenu();
   renderAreaOptions();
@@ -4487,6 +4538,9 @@ function refreshAll(){
      renderCartBar আর renderDrawer ডাকে, তাই আলাদা করে ডাকা হয়নি।
      এটি refreshAll ডাকে না, তাই অসীম লুপের ভয় নেই। */
   updateOpenState();
+  if(Math.abs((window.scrollY || window.pageYOffset || 0) - scrollY) > 2){
+    window.scrollTo(0, scrollY);
+  }
 }
 
 function ensureCategory(id, title, lockTitle){
@@ -4548,6 +4602,11 @@ function applyApiData(data){
     }
   }
 
+  var cartBefore = {};
+  Object.keys(cart).forEach(function(id){
+    var before = itemById(id);
+    if(before) cartBefore[id] = { name: before.name, price: before.price };
+  });
   if(Array.isArray(data.items) && data.items.length){
     var items = data.items.filter(function(it){
       return it && it.id && it.name && isFinite(it.price);
@@ -4665,46 +4724,77 @@ function applyApiData(data){
      পরেরবার প্রথম মুহূর্তেই এই ক্রম আর দাম দেখায়। */
   if((Array.isArray(data.categories) && data.categories.length) ||
      (Array.isArray(data.items) && data.items.length)) saveMenuCache();
+  var removedFromCart = pruneCart();
+  if(removedFromCart.length){
+    lastCartRemovedAt = Date.now();
+    changed = true;
+    toast(removedFromCart.join(", ") + " এখন পাওয়া যাচ্ছে না, কার্ট থেকে সরানো হয়েছে।");
+  }
+  var priceChanged = Object.keys(cart).some(function(id){
+    var now = itemById(id);
+    return cartBefore[id] && now && now.price !== cartBefore[id].price;
+  });
+  if(priceChanged){
+    lastCartPriceChangedAt = Date.now();
+    toast("কার্টের কিছু খাবারের দাম বদলেছে, নতুন দাম দেখে নিন।");
+  }
   if(changed) refreshAll();
   return changed;
 }
 
 /* Apps Script cross-origin fetch-এ CORS দেয় না, তাই script-tag JSONP।
    API না পৌঁছালে embedded ফলব্যাক ডেটা দিয়েই সাইট চলতে থাকে। */
-function loadMenuFromApi(){
-  var cbName = "pfMenuCb" + Date.now();
+var menuLoadInFlight = false;
+var menuLoadCallbacks = [];
+var lastMenuSignature = "";
+function loadMenuFromApi(doneCb){
+  if(typeof doneCb === "function") menuLoadCallbacks.push(doneCb);
+  if(menuLoadInFlight) return;
+  menuLoadInFlight = true;
+  var cbName = "pfMenuCb" + Date.now() + Math.floor(Math.random() * 100000);
   var script = document.createElement("script");
   var done = false;
-  function cleanup(){
+  function finish(ok){
     if(done) return;
     done = true;
+    menuLoadInFlight = false;
     try{ delete window[cbName]; }catch(e){ window[cbName] = undefined; }
     if(script.parentNode) script.parentNode.removeChild(script);
+    var callbacks = menuLoadCallbacks;
+    menuLoadCallbacks = [];
+    callbacks.forEach(function(cb){ try{ cb(ok); }catch(e){} });
   }
   function apiFailed(){
     if(done) return;
-    cleanup();
-    /* API পৌঁছায়নি: embedded সেটিংস দিয়েই আসল অবস্থা দেখানো হয়,
-       অনির্দিষ্টকাল খোলা দেখিয়ে রাখা হয় না। */
     if(!deliverySettingsKnown){
       deliverySettingsKnown = true;
       updateOpenState();
     }
+    finish(false);
   }
   window[cbName] = function(data){
-    cleanup();
+    var signature = "";
+    try{
+      signature = JSON.stringify([data && data.items, data && data.categories,
+        data && data.areas, data && data.settings]);
+    }catch(e){}
+    if(signature && signature === lastMenuSignature){
+      finish(true);
+      return;
+    }
     var applied = false;
     try{ applied = applyApiData(data); }catch(e){ applied = false; }
+    if(applied && signature) lastMenuSignature = signature;
     if(!applied && !deliverySettingsKnown){
-      /* API উত্তর দিলেও ডেটা কাজে লাগেনি: embedded অবস্থাই দেখানো হয় */
       deliverySettingsKnown = true;
       updateOpenState();
     }
+    finish(applied);
   };
   script.onerror = apiFailed;
   script.src = API_URL + "?action=menu&callback=" + cbName;
   document.head.appendChild(script);
-  setTimeout(apiFailed, 20000);
+  setTimeout(apiFailed, 15000);
 }
 
 /* ================= শুরু ================= */
@@ -4725,6 +4815,16 @@ renderDrawer();
 updateOpenState();
 setInterval(updateOpenState, 60000);
 loadMenuFromApi();
+/* খোলা পেজে মেনু তাজা রাখা: 30 সেকেন্ড পরপর পেছনে হালনাগাদ।
+   বদল না থাকলে পেজ আবার সাজানো হয় না, স্ক্রল ও কার্ট ঠিক থাকে।
+   সার্ভার উত্তর না দিলে আগের মেনুই থাকে। */
+setInterval(function(){
+  if(document.hidden || ordering) return;
+  loadMenuFromApi();
+}, 30000);
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && !ordering) loadMenuFromApi();
+});
 </script>
 </body>
 </html>
