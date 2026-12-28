@@ -2484,13 +2484,21 @@ function popGlideTo(row, target){
   if(popGlideRaf) cancelAnimationFrame(popGlideRaf);
   var from = row.scrollLeft, dist = target - from, t0 = null, dur = 950;
   if(Math.abs(dist) < 2) return;
+  /* গ্লাইডের সময় scroll snap বন্ধ, নইলে স্ন্যাপ মাঝপথে
+     টেনে ধরে ধাক্কা দেয়। শেষে ঠিক কার্ডের জায়গায় থামে
+     বলে স্ন্যাপ ফিরলেও আর নড়ে না। */
+  row.style.scrollSnapType = "none";
+  function done(){
+    popGlideRaf = null;
+    row.style.scrollSnapType = "";
+  }
   function step(ts){
     if(!t0) t0 = ts;
     var k = Math.min(1, (ts - t0) / dur);
     var e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
     row.scrollLeft = from + dist * e;
     if(k < 1 && !popPaused) popGlideRaf = requestAnimationFrame(step);
-    else popGlideRaf = null;
+    else done();
   }
   popGlideRaf = requestAnimationFrame(step);
 }
@@ -2502,11 +2510,16 @@ function startPopularAutoSwipe(){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   popTimer = setInterval(function(){
     if(popPaused || document.hidden || !popVisible || !row.children.length) return;
-    var card = row.children[0];
-    var step = card.offsetWidth + 10;
     var max = row.scrollWidth - row.clientWidth;
     if(max <= 4) return;
-    popGlideTo(row, row.scrollLeft >= max - 4 ? 0 : Math.min(max, row.scrollLeft + step));
+    /* পরের কার্ডের ঠিক শুরুর জায়গায় গ্লাইড, যাতে শেষে
+       স্ন্যাপ ফিরে আবার টান না দেয় */
+    var target = 0;
+    for(var i = 0; i < row.children.length; i++){
+      var pos = row.children[i].offsetLeft - row.offsetLeft - 2;
+      if(pos > row.scrollLeft + 4){ target = Math.min(max, pos); break; }
+    }
+    popGlideTo(row, target);
   }, 5500);
 }
 (function bindPopularSwipePause(){
@@ -2554,7 +2567,7 @@ function startPopularAutoSwipe(){
   }
   function pause(){
     popPaused = true;
-    if(popGlideRaf){ cancelAnimationFrame(popGlideRaf); popGlideRaf = null; }
+    if(popGlideRaf){ cancelAnimationFrame(popGlideRaf); popGlideRaf = null; row.style.scrollSnapType = ""; }
     if(popResumeTimer) clearTimeout(popResumeTimer);
     popResumeTimer = setTimeout(function(){ popPaused = false; }, 4000);
   }
