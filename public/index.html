@@ -2355,11 +2355,20 @@ function renderPopular(forceUpdate){
   if(!sec || !row) return;
   var entries = popularItemsToShow();
   if(!entries.length){
-    /* সেভ করা তালিকাও নেই, সার্ভারের তালিকাও এখনো আসেনি
-       বা খালি এসেছে: সেকশন লুকাবে না। আসল কার্ড বসে থাকলে
-       সেগুলোই থাকবে, না থাকলে শুধু তখন স্কেলেটন দেখাবে। */
+    /* সেভ করা তালিকা মেনুতে না মিললে বা সার্ভারের তালিকা
+       এখনো না এলে entries খালি হতে পারে। HTML এ বসানো
+       আসল কার্ড থাকলে কোনো অবস্থাতেই স্কেলেটন দিয়ে
+       বদলানো যাবে না, বসানো কার্ডই থাকবে। স্কেলেটন
+       শুধু তখনই, যখন row তে কোনো কার্ডই নেই। */
     sec.hidden = false;
-    if(!popCardsRendered && !row.querySelector(".pop-skel")){
+    var hasRealCards = !!row.querySelector(".pop-card:not(.pop-skel)");
+    if(hasRealCards){
+      popCardsRendered = true;
+      syncPopularButtons();
+      startPopularAutoSwipe();
+      return;
+    }
+    if(!row.querySelector(".pop-skel")){
       row.innerHTML = popSkeletonCards(3);
       row.scrollLeft = 0;
     }
