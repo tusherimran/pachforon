@@ -1099,10 +1099,12 @@ function localImageUrl(url){
 </header>
 
 
-<!-- জনপ্রিয় সেকশনে পেজ খুললেই শুধু স্কেলেটন কার্ড দেখায়। সেভ করা বা ভেতরে বসানো পুরনো তালিকার কার্ড দেখায় না, সার্ভারের তালিকা এলেই আসল কার্ড বসে। -->
-<section class="gallery wrap" id="gallerySection">
+<!-- জনপ্রিয় কার্ড HTML এর ভেতরেই বসানো, পেজের লেখা আসামাত্রই দেখা যায়,
+     JS চলার বা সার্ভারের উত্তরের অপেক্ষা লাগে না। JS এলে সেভ করা বা
+     সার্ভারের নতুন তালিকা দিয়ে এই কার্ড বদলে যায়। স্কেলেটন নেই। -->
+<section class="gallery wrap pop-in" id="gallerySection">
   <h2>জনপ্রিয় খাবার</h2>
-  <div class="gallery-row" id="galleryRow"><article class="pop-card pop-skel" aria-hidden="true"><div class="skel-block skel-img"></div><div class="skel-body"><div class="skel-block skel-line w70"></div><div class="skel-block skel-line w45"></div><div class="skel-foot"><div class="skel-block skel-price"></div><div class="skel-block skel-btn"></div></div></div></article><article class="pop-card pop-skel" aria-hidden="true"><div class="skel-block skel-img"></div><div class="skel-body"><div class="skel-block skel-line w70"></div><div class="skel-block skel-line w45"></div><div class="skel-foot"><div class="skel-block skel-price"></div><div class="skel-block skel-btn"></div></div></div></article><article class="pop-card pop-skel" aria-hidden="true"><div class="skel-block skel-img"></div><div class="skel-body"><div class="skel-block skel-line w70"></div><div class="skel-block skel-line w45"></div><div class="skel-foot"><div class="skel-block skel-price"></div><div class="skel-block skel-btn"></div></div></div></article></div>
+  <div class="gallery-row" id="galleryRow"><article class="pop-card" data-pop-static="rice-2"><div class="pop-img-wrap loaded"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-0" style="animation-delay:45ms"><div class="pop-img-wrap loaded"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-5" style="animation-delay:90ms"><div class="pop-img-wrap loaded"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article></div>
 </section>
 <noscript><style>.gallery:not(.pop-in) h2{opacity:1;transform:none}</style></noscript>
 
@@ -1804,6 +1806,11 @@ var DEFAULT_AREAS = [
 /* ভেতরে বসানো মেনু: লাইভ ক্রম অনুযায়ী সাজানো */
 var EMBEDDED_SETTINGS = {"whatsapp":"8801623794497","ratePerKm":5,"minCharge":0,"minOrderAmount":200,"logo":"https://drive.google.com/thumbnail?id=1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6&sz=w640","openingHours":"সকাল 11টা থেকে","deliveryHours":"বিকেল ৪টা থেকে রাত ৯টা","deliveryMode":"on"};
 
+/* বর্তমান জনপ্রিয় তালিকার স্ন্যাপশট: প্রথমবারের ভিজিটরও পেজ খুললেই কার্ড দেখবে,
+   সার্ভারের ধীর উত্তরের জন্য স্কেলেটনে আটকে থাকবে না। ফোনে সেভ করা
+   তালিকা থাকলে সেটাই আগে, সার্ভারের নতুন তালিকা এলে বদলে সেভ হবে। */
+var EMBEDDED_POPULAR = [{"id": "rice-2", "count": 15, "imageUrl": "https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&sz=w1600"}, {"id": "meatbox-0", "count": 1, "imageUrl": "https://drive.google.com/thumbnail?id=1p__F8TpSlIxV2rroo8_KfmCLdOV85bTm&sz=w1600"}, {"id": "meatbox-5", "count": 1, "imageUrl": ""}];
+
 /* সার্ভার থেকে পাওয়া শেষ মেনু ফোনে সেভ থাকে। পরেরবার পেজ খুললেই
    সেভ করা ক্যাটাগরির ক্রম, দাম আর খাবার প্রথমে দেখায়, তাই ভেতরে
    বসানো পুরনো ক্রম ঝলক দিয়ে 3-4 সেকেন্ড পর বদলে যায় না।
@@ -1936,7 +1943,20 @@ function defaultSettings(){
     openingHours: (cached && cached.openingHours) || ms.openingHours || EMBEDDED_SETTINGS.openingHours,
     deliveryHours: (cached && cached.deliveryHours) || ms.deliveryHours || EMBEDDED_SETTINGS.deliveryHours,
     deliveryMode: (cached && cached.deliveryMode) || ms.deliveryMode || EMBEDDED_SETTINGS.deliveryMode,
-    popular: [], /* জনপ্রিয় তালিকা সেভ করা বা embedded থেকে দেখানো হয় না, শুধু সার্ভার থেকে আসে */
+    /* ফোনে সেভ করা শেষ জনপ্রিয় তালিকাই প্রথম মুহূর্তে দেখায়,
+       যাতে স্কেলেটনে অপেক্ষা না লাগে। সার্ভারের নতুন তালিকা
+       পেছনে এসে একই ভিজিটে বদলে যায় আর সেভ নতুন হয়।
+       সেভ করা না থাকলে ওয়েবসাইটের ভেতরের স্ন্যাপশট দেখায়,
+       কোনো তালিকাই না থাকলেই শুধু স্কেলেটন। */
+    /* সেভ করা তালিকার খাবার সেভ করা মেনুতে না মিললে ওই তালিকা
+       কাজের নয়, তখন স্ন্যাপশটই দেখাবে, স্কেলেটনে আটকাবে না। */
+    popular: (function(){
+      var ids = {};
+      (menuCache ? menuCache.items : DEFAULT_ITEMS.map(function(a){ return { id:a[0] }; }))
+        .forEach(function(it){ ids[it.id] = true; });
+      var saved = (menuCache && menuCache.popular) ? menuCache.popular.filter(function(x){ return ids[x.id]; }) : [];
+      return saved.length ? saved : EMBEDDED_POPULAR.slice();
+    })(),
     items: menuCache ? menuCache.items
       : DEFAULT_ITEMS.map(function(a){ return { id:a[0], cat:a[1], name:a[2], price:a[3], img:a[5] || null, available:a[4] !== false, trending:a[7] === true, desc:a[6] || "" }; }),
     areas: (menuCache && menuCache.areas.length) ? menuCache.areas
@@ -2243,14 +2263,15 @@ function applyBranding(){
    জনপ্রিয় খাবারে শুধু সবচেয়ে বেশি অর্ডার হওয়া খাবারই দেখায়। */
 var HERO_DEFAULT_IMG = "assets/hero-v1.webp";
 var heroBgSet = false;
-var galleryKey = ""; /* শুরুতে খালি, তাই প্রথম রেন্ডার স্কেলেটন দিয়েই শুরু হয় */
+var galleryKey = ""; /* বসানো কার্ডের চাবি, একই তালিকা আবার এলে বদল হয় না */
 var popTimer = null, popResumeTimer = null, popPaused = false;
 var popularFromServer = false; /* সার্ভার থেকে কাজের তালিকা এসেছে কি না, খালি উত্তর এলে স্কেলেটন বা বসা কার্ডই থাকবে */
-/* পেজ খুললেই শুধু স্কেলেটন কার্ড দেখায়, সেভ করা বা ভেতরে
-   বসানো পুরনো তালিকা দেখায় না। সার্ভার থেকে তালিকা এলেই
-   আসল কার্ড বসে। সার্ভার খালি তালিকা পাঠালে সেকশন লুকায় না,
-   স্কেলেটন বা ইতিমধ্যে বসা কার্ডই থেকে যায়। */
-var popShownList = [];
+/* পেজ খুললেই ফোনে সেভ করা শেষ জনপ্রিয় তালিকা সঙ্গে সঙ্গে
+   দেখায়। সেভ করা না থাকলেই শুধু স্কেলেটন। সার্ভারের নতুন
+   তালিকা পেছনে এসে একই ভিজিটে মসৃণভাবে বদলে যায় আর
+   ফোনে সেভ হয়ে যায়। সার্ভার খালি তালিকা পাঠালে দেখানো
+   তালিকা হারায় না, সেকশনও লুকায় না। */
+var popShownList = (S.popular || []).slice();
 var popServerApplied = false; /* সার্ভারের তালিকা এই ভিজিটে একবারই বসবে */
 var popCardsRendered = false; /* আসল কার্ড একবার বসলে আর স্কেলেটন নয় */
 function updateHeroSlides(){
@@ -2310,14 +2331,12 @@ function popularItemsToShow(){
     });
     return list.slice(0, 10);
   }
-  /* শুধু সার্ভার থেকে আসা তালিকাই কার্ড হবে। তালিকা না এলে
-     খালি ফেরত যাবে আর renderPopular স্কেলেটনই রেখে দেবে। */
+  /* দেখানো তালিকা: শুরুতে ফোনে সেভ করা শেষ তালিকা, সার্ভারের
+     নতুন তালিকা এলে সেটাই। কোনোটাই না থাকলে খালি ফেরত
+     যাবে আর renderPopular স্কেলেটনই রেখে দেবে। */
   return collect(popShownList, itemById);
 }
-var popRenderTimer = null, popPendingKey = "", popPendingEntries = null;
 var popUpdateTimer = null;
-var popSkeletonDeadline = 0;
-var POP_SKELETON_MS = 700; /* স্কেলেটন অন্তত এতক্ষণ চোখে পড়বে */
 function popSkeletonCards(n){
   var html = "";
   for(var i = 0; i < n; i++){
@@ -2336,19 +2355,31 @@ function renderPopular(forceUpdate){
   if(!sec || !row) return;
   var entries = popularItemsToShow();
   if(!entries.length){
-    /* সার্ভারের তালিকা এখনো আসেনি, বা খালি এসেছে: সেকশন
-       লুকাবে না। আসল কার্ড বসে থাকলে সেগুলোই থাকবে, না
-       থাকলে স্কেলেটন কার্ডই দেখাবে, পুরনো তালিকা নয়। */
+    /* সেভ করা তালিকাও নেই, সার্ভারের তালিকাও এখনো আসেনি
+       বা খালি এসেছে: সেকশন লুকাবে না। আসল কার্ড বসে থাকলে
+       সেগুলোই থাকবে, না থাকলে শুধু তখন স্কেলেটন দেখাবে। */
     sec.hidden = false;
-    if(!popCardsRendered){
-      if(!row.querySelector(".pop-skel")){
-        row.innerHTML = popSkeletonCards(3);
-        row.scrollLeft = 0;
-      }
-      if(!popSkeletonDeadline) popSkeletonDeadline = Date.now() + POP_SKELETON_MS;
+    if(!popCardsRendered && !row.querySelector(".pop-skel")){
+      row.innerHTML = popSkeletonCards(3);
+      row.scrollLeft = 0;
     }
     syncPopularButtons();
     return;
+  }
+  /* HTML এ বসানো কার্ডের তালিকাই যদি দেখানোর তালিকা হয়, কার্ড
+     নতুন করে বানানো হয় না, ঝলক বা আবার এনিমেশন হয় না।
+     শুধু বাটনের অবস্থা ঠিক করে দেওয়া হয়। */
+  var staticIds = Array.prototype.map.call(
+    row.querySelectorAll("[data-pop-static]"),
+    function(el){ return el.getAttribute("data-pop-static"); });
+  if(staticIds.length && staticIds.join("|") ===
+       entries.map(function(e){ return e.item.id; }).join("|")){
+    sec.hidden = false;
+    popCardsRendered = true;
+    galleryKey = "items:" + entries.map(function(e){
+      return e.item.id + "@" + e.item.price + "@" + e.item.name + "@" + e.item.cat + "@" + (e.img || "");
+    }).join("|");
+    syncPopularButtons(); startPopularAutoSwipe(); return;
   }
   var key = "items:" + entries.map(function(e){
     return e.item.id + "@" + e.item.price + "@" + e.item.name + "@" + e.item.cat + "@" + (e.img || "");
@@ -2357,7 +2388,6 @@ function renderPopular(forceUpdate){
   if(key === galleryKey && !skeletonShowing){
     syncPopularButtons(); startPopularAutoSwipe(); return;
   }
-  if(key === popPendingKey && skeletonShowing) return;
   if(popCardsRendered && !skeletonShowing){
     sec.hidden = false;
     if(!forceUpdate){
@@ -2382,39 +2412,17 @@ function renderPopular(forceUpdate){
     }, 240);
     return;
   }
-  /* স্কেলেটন শুধু পেজ খোলার শুরুতে একবার, অন্তত প্রায় 700
-     মিলিসেকেন্ড থাকবে যাতে চোখে পড়ে, তারপর তালিকার
-     কার্ড আসবে। সার্ভারের তালিকা এর মধ্যে এলে সেটাই আসবে। */
-  popPendingKey = key;
-  popPendingEntries = entries;
+  /* প্রথম কার্ড সঙ্গে সঙ্গে বসে: সেভ করা তালিকা থাকলে পেজ
+     খুললেই, না থাকলে সার্ভারের তালিকা আসামাত্রই। স্কেলেটন
+     ধরে রাখার কোনো অপেক্ষা নেই। */
   sec.hidden = false;
-  if(!skeletonShowing){
-    row.innerHTML = popSkeletonCards(Math.min(Math.max(entries.length, 1), 3));
-    row.scrollLeft = 0;
-    popSkeletonDeadline = Date.now() + POP_SKELETON_MS;
-    if(popTimer) clearInterval(popTimer);
-    popTimer = null;
-  } else if(!popSkeletonDeadline){
-    popSkeletonDeadline = Date.now() + POP_SKELETON_MS;
-  }
-  if(popRenderTimer) clearTimeout(popRenderTimer);
-  popRenderTimer = setTimeout(function(){
-    popRenderTimer = null;
-    popSkeletonDeadline = 0;
-    var pendingEntries = popPendingEntries, pendingKey = popPendingKey;
-    popPendingEntries = null;
-    popPendingKey = "";
-    if(!pendingEntries || !pendingEntries.length){
-      /* তালিকা খালি হয়ে গেলেও সেকশন হারাবে না, স্কেলেটনই থাকবে */
-      return;
-    }
-    galleryKey = pendingKey;
-    popCardsRendered = true;
-    buildPopularCards(row, pendingEntries);
-    sec.hidden = !row.children.length;
-    syncPopularButtons();
-    startPopularAutoSwipe();
-  }, Math.max(0, popSkeletonDeadline - Date.now()));
+  galleryKey = key;
+  popCardsRendered = true;
+  buildPopularCards(row, entries);
+  row.scrollLeft = 0;
+  sec.hidden = !row.children.length;
+  syncPopularButtons();
+  startPopularAutoSwipe();
 }
 function buildPopularCards(row, entries){
     row.innerHTML = "";
@@ -2492,9 +2500,9 @@ function startPopularAutoSwipe(){
 (function bindPopularSwipePause(){
   var row = $("galleryRow"), sec = $("gallerySection");
   if(!row) return;
-  /* শুরুর স্কেলেটন এখানে সরানো হয় না। সার্ভারের তালিকা না
-     আসা পর্যন্ত স্কেলেটনই থাকে, তালিকা এলেই renderPopular
-     আসল কার্ড বসায়। পুরনো সেভ করা কার্ড দেখানো হয় না। */
+  /* সেভ করা তালিকা থাকলে renderPopular পেজ খুললেই আসল
+     কার্ড বসায়, না থাকলে স্কেলেটন থাকে সার্ভারের তালিকা
+     আসা পর্যন্ত। */
   /* সেকশন চোখে পড়লেই কার্ডের এনিমেশন শুরু হবে, বাকি খাবারের মতো।
      জায়গা আগে থেকেই ধরা থাকে, তাই হুট করে আসা বা পেজ ঠেলা নেই। */
   if(sec){
@@ -4483,16 +4491,18 @@ function applyApiData(data){
       S.popular = usablePop;
       saveMenuCache();
       if(!popServerApplied){
-        /* সার্ভারের তালিকা এই ভিজিটেই একবার বসে: স্কেলেটন চললে
-           প্রথম কার্ডই নতুন তালিকার হয়, কার্ড বসে গেলে একবার
-           মসৃণভাবে আপডেট হয়। তারপর এই পেজে আর বদলায় না। */
+        /* সার্ভারের তালিকা এই ভিজিটেই একবার বসে আর উপরে
+           saveMenuCache দিয়ে ফোনে সেভ হয়ে যায়, যাতে পরেরবার
+           দ্রুত খোলে। সেভ করা তালিকার সঙ্গে একই হলে কার্ড
+           বদলায় না, আলাদা হলে একবার মসৃণভাবে আপডেট হয়।
+           স্কেলেটন চললে সঙ্গে সঙ্গে আসল কার্ড বসে। */
         popServerApplied = true;
         popShownList = usablePop.slice();
         renderPopular(true);
       }
     }
     /* সার্ভার খালি তালিকা পাঠালে উপরে কিছুই বদলায় না,
-       স্কেলেটন বা বসা কার্ডই থেকে যায়, সেকশন হারায় না। */
+       দেখানো তালিকা বা স্কেলেটনই থেকে যায়, সেকশন হারায় না। */
   }
 
   applyPendingSavedArea();
