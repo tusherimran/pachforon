@@ -244,26 +244,18 @@ input,select,textarea{font-family:inherit}
 .gallery h2{margin:0 0 10px;font-size:21px;font-weight:700;color:var(--text)}
 /* শিরোনাম বাম দিক থেকে সরে আসবে, কার্ডের এনিমেশনের একই মুহূর্তে।
    জায়গা আগে থেকেই ধরা থাকে বলে পেজ ঠেলে না, শেষে লেখা কাটে না। */
-.gallery:not(.pop-in) h2{opacity:0;transform:translateX(-28px)}
-.gallery.pop-in h2{animation:popTitleIn .55s var(--ease-fluid) both}
-@keyframes popTitleIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.gallery-row{display:flex;gap:10px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+/* শিরোনাম বাকি সেকশনের মতোই পুরো উজ্জ্বল, সঙ্গে সঙ্গে পড়া যায় */
+.gallery-row{display:flex;gap:10px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .gallery-row::-webkit-scrollbar{display:none}
 /* সার্ভারের নতুন জনপ্রিয় তালিকা এলে একবার মসৃণভাবে বদলায় */
 .gallery-row{transition:opacity .24s ease}
-.gallery-row.pop-updating{opacity:.25}
+.gallery-row.pop-updating{opacity:.9}
 .pop-card{position:relative;flex:0 0 64%;min-width:0;max-width:min(262px,86%);scroll-snap-align:start;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
 /* বাকি খাবারের সারির মতোই একে একে উঠে আসা, তবে সেকশন চোখে
    পড়লেই শুরু হবে। তার আগে কার্ড জায়গা ধরে থাকে বলে পেজ ঠেলে না,
    আর পেজ খোলার সঙ্গে সঙ্গে এনিমেশন শেষ হয়ে যায় না। */
-.gallery:not(.pop-in) .pop-card:not(.pop-skel){opacity:0;transform:translateY(18px)}
-.gallery.pop-in .pop-card:not(.pop-skel){animation:popCardIn .55s var(--ease-fluid) both}
-.pop-card:nth-child(2){animation-delay:45ms}
-.pop-card:nth-child(3){animation-delay:90ms}
-.pop-card:nth-child(4){animation-delay:135ms}
-.pop-card:nth-child(5){animation-delay:180ms}
-.pop-card:nth-child(n+6){animation-delay:225ms}
-@keyframes popCardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* কার্ড বাকি মেনুর মতোই পুরো উজ্জ্বল হয়ে সঙ্গে সঙ্গে দেখা যায়,
+   স্ট্যাগার ফেড নয় */
 .pop-card img{width:100%;height:168px;object-fit:cover;background:var(--bg2)}
 .pop-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
 .pop-name{font-weight:600;font-size:16px;line-height:1.4}
@@ -288,11 +280,10 @@ input,select,textarea{font-family:inherit}
 .skel-price{width:64px;height:19px;border-radius:8px}
 .skel-btn{width:104px;height:44px;border-radius:999px}
 /* ছবির জায়গায় ঝিলিক, লেখা আর দাম সঙ্গে সঙ্গে, ছবি এলে ফুটে ওঠে */
-.pop-img-wrap{position:relative;height:168px;flex:0 0 168px;overflow:hidden;background:var(--bg2)}
-.pop-img-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);transform:translateX(-100%);animation:skelShimmer 1.25s ease-in-out infinite;pointer-events:none}
+.pop-img-wrap{position:relative;height:168px;flex:0 0 168px;overflow:hidden;background:linear-gradient(135deg,#3a3128,#57493a);background-size:cover;background-position:center}
+.pop-img-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.18) 50%,transparent 80%);transform:translateX(-100%);animation:skelShimmer 1.25s ease-in-out infinite;pointer-events:none}
 .pop-img-wrap.loaded::after{display:none}
-.pop-img-wrap img{width:100%;height:168px;object-fit:cover;display:block;opacity:0;transition:opacity .35s ease}
-.pop-img-wrap.loaded img{opacity:1}
+.pop-img-wrap img{width:100%;height:168px;object-fit:cover;display:block}
 
 
 /* ---------- Sticky category bar ---------- */
@@ -1104,7 +1095,7 @@ function localImageUrl(url){
      সার্ভারের নতুন তালিকা দিয়ে এই কার্ড বদলে যায়। স্কেলেটন নেই। -->
 <section class="gallery wrap pop-in" id="gallerySection">
   <h2>জনপ্রিয় খাবার</h2>
-  <div class="gallery-row" id="galleryRow"><article class="pop-card" data-pop-static="rice-2"><div class="pop-img-wrap loaded"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-0" style="animation-delay:45ms"><div class="pop-img-wrap loaded"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-5" style="animation-delay:90ms"><div class="pop-img-wrap loaded"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article></div>
+  <div class="gallery-row" id="galleryRow"><article class="pop-card" data-pop-static="rice-2"><div class="pop-img-wrap" style="background-image:url(assets/cat-rice-v1.webp)"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-0"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card" data-pop-static="meatbox-5"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article></div>
 </section>
 <noscript><style>.gallery:not(.pop-in) h2{opacity:1;transform:none}</style></noscript>
 
@@ -2441,9 +2432,8 @@ function buildPopularCards(row, entries){
       var card = document.createElement("article");
       /* জনপ্রিয় সেকশনে ট্রেন্ডিং লেবেল থাকে না, মেনু আর কম্বোতেই থাকে */
       card.className = "pop-card";
-      card.style.animationDelay = Math.min(idx, 5) * 45 + "ms";
       card.innerHTML =
-        '<div class="pop-img-wrap"><img draggable="false" src="' + esc(e.img || cat.img) + '" alt="' + esc(it.name) + '" decoding="async" ' +
+        '<div class="pop-img-wrap" style="background-image:url(' + esc(cat.img) + ')"><img draggable="false" src="' + esc(e.img || cat.img) + '" alt="' + esc(it.name) + '" decoding="async" ' +
         (idx === 0 ? 'loading="eager" fetchpriority="high">' : 'loading="lazy">') + '</div>' +
         '<div class="pop-body"><div class="pop-name">' + esc(it.name) + '</div>' +
         '<div class="pop-row"><span class="pop-price">' + taka(it.price) + '</span>' +
@@ -2487,6 +2477,21 @@ function syncPopularButtons(){
     btn.classList.toggle("in-cart", deliveryOpen && qty > 0);
   });
 }
+var popVisible = true, popGlideRaf = null;
+function popGlideTo(row, target){
+  if(popGlideRaf) cancelAnimationFrame(popGlideRaf);
+  var from = row.scrollLeft, dist = target - from, t0 = null, dur = 950;
+  if(Math.abs(dist) < 2) return;
+  function step(ts){
+    if(!t0) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur);
+    var e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+    row.scrollLeft = from + dist * e;
+    if(k < 1 && !popPaused) popGlideRaf = requestAnimationFrame(step);
+    else popGlideRaf = null;
+  }
+  popGlideRaf = requestAnimationFrame(step);
+}
 function startPopularAutoSwipe(){
   var row = $("galleryRow");
   if(!row) return;
@@ -2494,17 +2499,13 @@ function startPopularAutoSwipe(){
   popTimer = null;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   popTimer = setInterval(function(){
-    if(popPaused || document.hidden || !row.children.length) return;
+    if(popPaused || document.hidden || !popVisible || !row.children.length) return;
     var card = row.children[0];
     var step = card.offsetWidth + 10;
     var max = row.scrollWidth - row.clientWidth;
     if(max <= 4) return;
-    if(row.scrollLeft >= max - 4){
-      row.scrollTo({ left: 0, behavior: "smooth" });
-    } else {
-      row.scrollTo({ left: Math.min(max, row.scrollLeft + step), behavior: "smooth" });
-    }
-  }, 4500);
+    popGlideTo(row, row.scrollLeft >= max - 4 ? 0 : Math.min(max, row.scrollLeft + step));
+  }, 5500);
 }
 (function bindPopularSwipePause(){
   var row = $("galleryRow"), sec = $("gallerySection");
@@ -2514,6 +2515,15 @@ function startPopularAutoSwipe(){
      আসা পর্যন্ত। */
   /* সেকশন চোখে পড়লেই কার্ডের এনিমেশন শুরু হবে, বাকি খাবারের মতো।
      জায়গা আগে থেকেই ধরা থাকে, তাই হুট করে আসা বা পেজ ঠেলা নেই। */
+  row.querySelectorAll(".pop-img-wrap img").forEach(function(img){
+    if(img.complete && img.naturalWidth > 0) popMarkImgLoaded(img);
+    else { img.onload = function(){ popMarkImgLoaded(img); }; }
+  });
+  if(sec && "IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ popVisible = en.isIntersecting; });
+    }, { threshold:.15 }).observe(sec);
+  }
   if(sec){
     if(!("IntersectionObserver" in window) ||
        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
@@ -2532,6 +2542,7 @@ function startPopularAutoSwipe(){
   }
   function pause(){
     popPaused = true;
+    if(popGlideRaf){ cancelAnimationFrame(popGlideRaf); popGlideRaf = null; }
     if(popResumeTimer) clearTimeout(popResumeTimer);
     popResumeTimer = setTimeout(function(){ popPaused = false; }, 4000);
   }
