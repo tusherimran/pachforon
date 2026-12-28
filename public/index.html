@@ -2479,29 +2479,7 @@ function syncPopularButtons(){
     btn.classList.toggle("in-cart", deliveryOpen && qty > 0);
   });
 }
-var popVisible = true, popGlideRaf = null, popRevealed = false;
-function popGlideTo(row, target){
-  if(popGlideRaf) cancelAnimationFrame(popGlideRaf);
-  var from = row.scrollLeft, dist = target - from, t0 = null, dur = 950;
-  if(Math.abs(dist) < 2) return;
-  /* গ্লাইডের সময় scroll snap বন্ধ, নইলে স্ন্যাপ মাঝপথে
-     টেনে ধরে ধাক্কা দেয়। শেষে ঠিক কার্ডের জায়গায় থামে
-     বলে স্ন্যাপ ফিরলেও আর নড়ে না। */
-  row.style.scrollSnapType = "none";
-  function done(){
-    popGlideRaf = null;
-    row.style.scrollSnapType = "";
-  }
-  function step(ts){
-    if(!t0) t0 = ts;
-    var k = Math.min(1, (ts - t0) / dur);
-    var e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
-    row.scrollLeft = from + dist * e;
-    if(k < 1 && !popPaused) popGlideRaf = requestAnimationFrame(step);
-    else done();
-  }
-  popGlideRaf = requestAnimationFrame(step);
-}
+var popVisible = true, popRevealed = false, popDir = 1;
 function startPopularAutoSwipe(){
   var row = $("galleryRow");
   if(!row) return;
@@ -2509,18 +2487,37 @@ function startPopularAutoSwipe(){
   popTimer = null;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   popTimer = setInterval(function(){
-    if(popPaused || document.hidden || !popVisible || !row.children.length) return;
+    if(popPaused || document.hidden || !popVisible || row.children.length < 2) return;
     var max = row.scrollWidth - row.clientWidth;
     if(max <= 4) return;
-    /* পরের কার্ডের ঠিক শুরুর জায়গায় গ্লাইড, যাতে শেষে
-       স্ন্যাপ ফিরে আবার টান না দেয় */
-    var target = 0;
+    /* কার্ডের শুরুর জায়গাগুলো, শেষটা সর্বোচ্চ স্ক্রলে আটকানো */
+    var positions = [];
     for(var i = 0; i < row.children.length; i++){
       var pos = row.children[i].offsetLeft - row.offsetLeft - 2;
-      if(pos > row.scrollLeft + 4){ target = Math.min(max, pos); break; }
+      positions.push(Math.max(0, Math.min(max, pos)));
     }
-    popGlideTo(row, target);
-  }, 5500);
+    /* এখন কোন কার্ডের কাছে আছি */
+    var idx = 0, best = Infinity;
+    positions.forEach(function(p, i){
+      var d = Math.abs(p - row.scrollLeft);
+      if(d < best){ best = d; idx = i; }
+    });
+    /* শেষে পৌঁছালে দিক উল্টে বামে ফেরে, শুরুতে এলে আবার ডানে */
+    if(row.scrollLeft >= max - 4 || idx >= positions.length - 1) popDir = -1;
+    if(row.scrollLeft <= 4 || idx <= 0) popDir = 1;
+    var next = idx + popDir;
+    if(next < 0){ next = 1; popDir = 1; }
+    if(next > positions.length - 1){ next = positions.length - 2; popDir = -1; }
+    var target = positions[next];
+    if(Math.abs(target - row.scrollLeft) < 4){
+      popDir = -popDir;
+      next = idx + popDir;
+      if(next < 0 || next > positions.length - 1) return;
+      target = positions[next];
+    }
+    /* ব্রাউজারের নিজের মসৃণ স্ক্রল, ধাক্কা ছাড়া ধীরে সরে */
+    row.scrollTo({ left: target, behavior: "smooth" });
+  }, 4500);
 }
 (function bindPopularSwipePause(){
   var row = $("galleryRow"), sec = $("gallerySection");
@@ -2567,7 +2564,6 @@ function startPopularAutoSwipe(){
   }
   function pause(){
     popPaused = true;
-    if(popGlideRaf){ cancelAnimationFrame(popGlideRaf); popGlideRaf = null; row.style.scrollSnapType = ""; }
     if(popResumeTimer) clearTimeout(popResumeTimer);
     popResumeTimer = setTimeout(function(){ popPaused = false; }, 4000);
   }
