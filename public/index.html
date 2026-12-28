@@ -2821,19 +2821,22 @@ function reserveOrderNumber(cb){
    অর্ডার বাটনে চাপ দিলে নম্বর হাতে থাকে আর সঙ্গে সঙ্গে অর্ডার যায়।
    নম্বর হাতে থাকলে সেটাই payload-এ যায়, সফল পেইজে আর মেসেজে একই
    নম্বর থাকে। ক্লিকের সময় নম্বর হাতে না থাকলে রান্নার হাঁড়ির
-   অ্যানিমেশন দেখিয়ে অন্তত 10 সেকেন্ড অপেক্ষা করা হয়, এর মধ্যে
+   অ্যানিমেশন দেখিয়ে অল্প সময় অপেক্ষা করা হয়, এর মধ্যে
    রিজার্ভ ফেল করলে আবার চেষ্টা হয়, তার আগে নম্বর ছাড়া অর্ডার
    পাঠানো হয় না। তবু নম্বর না এলে অর্ডার নম্বর ছাড়াই যায়, সার্ভার
    নিজে নম্বর বসায়, আর সফল পেইজে সেই নম্বর খুঁজে এনে বসানো হয়।
    দেরিতে আসা রিজার্ভ নম্বর ফেলে দেওয়া হয় যাতে ভুল নম্বর কোথাও
    না দেখায়। রিজার্ভ করে অর্ডার না হলে ওই নম্বরে ফাঁক থাকতে পারে,
-   ডুপ্লিকেট হয় না। */
+   ডুপ্লিকেট হয় না। অপেক্ষা সর্বোচ্চ 3.5 সেকেন্ড: নম্বর না এলে
+   অর্ডার নম্বর ছাড়াই যায়, সার্ভার নম্বর বসায় আর যাচাইয়ে lookup
+   দিয়ে আসল নম্বর সফল পেইজের আগেই পাওয়া যায়, তাই নম্বরের
+   জন্য পাঠানোর অ্যানিমেশন আটকে রাখা হয় না। */
 var heldOrderNumber = null;
 var orderNumberInflightGen = 0;
 var orderNumberGen = 0;
 var orderNumberWaiters = [];
 var orderNumberRetryAfter = 0;
-var ORDER_NUMBER_WAIT_MS = 10000;
+var ORDER_NUMBER_WAIT_MS = 3500;
 function checkoutReadyForPrefetch(){
   try{
     if(typeof ordering !== "undefined" && ordering) return false;
@@ -4051,7 +4054,7 @@ function closeOrderNotFound(){
   renderLastOrderBanner();
 }
 $("notFoundHome").addEventListener("click", closeOrderNotFound);
-function lastOrderJsonp(url, finish){
+function lastOrderJsonp(url, finish, timeoutMs){
   var cbName = "pfStatusCb" + Date.now() + Math.floor(Math.random() * 100000);
   var script = document.createElement("script");
   var done = false;
@@ -4066,7 +4069,7 @@ function lastOrderJsonp(url, finish){
   script.onerror = function(){ complete(null); };
   script.src = url + "&callback=" + cbName;
   document.head.appendChild(script);
-  setTimeout(function(){ complete(null); }, 12000);
+  setTimeout(function(){ complete(null); }, timeoutMs || 12000);
 }
 function verifyLastOrder(last, callback){
   var phone = last.phone || savedCustomerPhone();
@@ -4212,62 +4215,108 @@ function applyRecoveredOrderNumber(placedAt, num){
 
 /* সফল পেজের আগে সার্ভারে যাচাই: no-cors POST এর উত্তর পড়া
    যায় না, সার্ভার অর্ডার ফিরিয়ে দিলেও আগে সফল পেজ দেখাত,
-   কাস্টমারের অর্ডার হারিয়ে যেত। যাচাই POST শেষ হওয়ার অপেক্ষা
-   না করে পাশাপাশি চলে, সার্ভারে ডাকটা POST এর পরেই সারিতে
-   থাকে বলে অর্ডার জমা হলেই মিলে যায়। রিজার্ভ নম্বর থাকলে
+   কাস্টমারের অর্ডার হারিয়ে যেত। রিজার্ভ নম্বর থাকলে
    order_status_check এ নম্বর ও ফোন, না থাকলে বা না মিললে
    order_number_lookup এ ফোন, মোট ও পাঠানোর সময় মিলিয়ে তবেই
    সফল। যাচাই না হলে null, কার্ট অক্ষত রেখে আবার চেষ্টা বা
    WhatsApp। */
 function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
-  /* বিরতি ছোট: প্রতিটি চেষ্টা নিজেই সার্ভারে কয়েক সেকেন্ড নেয়,
-     তার ওপর লম্বা বিরতি দিলে অযথা দেরি হয়। */
-  var delays = [0, 1200, 2500, 4000, 7000];
-  var attempt = 0;
+  /* যাচাইয়ের ডাকগুলো একটার উত্তরের অপেক্ষা না করে ধাপে ধাপে
+     পাশাপাশি শুরু হয়। আগে একটা ডাক lock-এর পেছনে আটকে থাকলে
+     পরের চেষ্টাও তার পেছনে দাঁড়াত, মোট 13 থেকে 14 সেকেন্ড লাগত।
+     এখন backend-এ যাচাই lock ছাড়া পড়ে, তাই যে ডাকটা অর্ডার
+     জমা হওয়ার পর পড়বে সেটাই সফল হবে, বাকিগুলো ফেলে দেওয়া হয়।
+     POST-এর উত্তর এসে গেলে postSettled ডাকা হয়: সার্ভার তখন
+     কাজ শেষ করেছে, অর্ডার জমা হলে সঙ্গে সঙ্গে পাওয়া যাবে, আর
+     ফিরিয়ে দিলে status ও lookup দুটোতেই না মিললে দ্রুত ব্যর্থ
+     ধরা হয়, লম্বা অপেক্ষা নয়। নেটওয়ার্ক ফেল হলে postSettled
+     ডাকা হয় না, পুরো সময় ধরে খোঁজা হয়, কারণ অর্ডার তবু
+     সার্ভারে পৌঁছে থাকতে পারে। */
+  var offsets = [700, 1900, 3100, 4600, 6600, 9600, 13600, 18600];
+  var pending = 0;
+  var timersLeft = offsets.length;
   var done = false;
+  var postSettledAt = 0;
+  var statusMissAfterSettle = false;
+  var lookupMissAfterSettle = false;
   function finish(num){
     if(done) return;
     done = true;
     cb(num);
   }
-  function retry(){
+  function maybeFail(){
     if(done) return;
-    attempt++;
-    if(attempt < delays.length) setTimeout(tryOnce, delays[attempt]);
-    else finish(null);
+    if(postSettledAt && lookupMissAfterSettle &&
+       (orderNumber == null || statusMissAfterSettle) &&
+       Date.now() - postSettledAt >= 1500){
+      finish(null);
+      return;
+    }
+    if(timersLeft === 0 && pending === 0) finish(null);
   }
-  function checkStatus(num, next){
-    lastOrderJsonp(API_URL + "?action=order_status_check&orderNumber=" +
-      encodeURIComponent(num) + "&phone=" + encodeURIComponent(phone),
-      function(data){
-        if(data && data.ok === true && data.found === true) finish(num);
-        else next();
-      });
-  }
-  function lookup(next){
-    /* ফোন, মোট আর পাঠানোর সময় মিললেই অর্ডার জমা নিশ্চিত,
-       আলাদা করে status যাচাইয়ের আরেকটা ডাক লাগে না।
-       সার্ভার রিজার্ভ নম্বর বদলে দিলে আসল নম্বরটাই ফেরত আসে। */
-    lastOrderJsonp(API_URL + "?action=order_number_lookup&phone=" +
-      encodeURIComponent(phone) + "&total=" + encodeURIComponent(total) +
-      "&since=" + encodeURIComponent(sentAt - 30000), function(data){
-      var n = data && data.ok === true && data.found === true
-        ? Number(data.orderNumber) : NaN;
-      if(isFinite(n) && Math.floor(n) === n && n >= 1000) finish(n);
-      else next();
-    });
-  }
-  function tryOnce(){
+  function attempt(type){
     if(done) return;
-    /* রিজার্ভ নম্বর হাতে থাকলে সরাসরি ওই নম্বর আর ফোন মিলিয়ে
-       এক ডাকেই যাচাই। প্রথম চেষ্টায় না মিললে, যেমন সার্ভার নম্বর
-       বদলে দিলে বা মোট আলাদা হলে, পরের চেষ্টা থেকে lookup-ও হয়। */
-    if(orderNumber != null){
-      if(attempt === 0) checkStatus(orderNumber, retry);
-      else checkStatus(orderNumber, function(){ lookup(retry); });
-    } else lookup(retry);
+    pending++;
+    var startedAt = Date.now();
+    function miss(){
+      pending--;
+      if(postSettledAt && startedAt >= postSettledAt){
+        if(type === "status") statusMissAfterSettle = true;
+        else lookupMissAfterSettle = true;
+      }
+      maybeFail();
+    }
+    if(type === "status"){
+      lastOrderJsonp(API_URL + "?action=order_status_check&orderNumber=" +
+        encodeURIComponent(orderNumber) + "&phone=" +
+        encodeURIComponent(phone), function(data){
+        if(data && data.ok === true && data.found === true){
+          pending--;
+          finish(orderNumber);
+        } else miss();
+      }, 6000);
+    } else {
+      /* ফোন, মোট আর পাঠানোর সময় মিললেই অর্ডার জমা নিশ্চিত।
+         সার্ভার রিজার্ভ নম্বর বদলে দিলে আসল নম্বরটাই ফেরত আসে। */
+      lastOrderJsonp(API_URL + "?action=order_number_lookup&phone=" +
+        encodeURIComponent(phone) + "&total=" + encodeURIComponent(total) +
+        "&since=" + encodeURIComponent(sentAt - 30000), function(data){
+        var n = data && data.ok === true && data.found === true
+          ? Number(data.orderNumber) : NaN;
+        if(isFinite(n) && Math.floor(n) === n && n >= 1000){
+          pending--;
+          finish(n);
+        } else miss();
+      }, 6000);
+    }
   }
-  setTimeout(tryOnce, delays[0]);
+  function typeFor(i){
+    if(orderNumber == null) return "lookup";
+    /* প্রথমে status, মাঝে মাঝে lookup: নম্বর বদলে গেলে বা মোট
+       আলাদা হলে দুই পথের একটায় মিলবেই */
+    return (i === 2 || i === 4 || i === 6) ? "lookup" : "status";
+  }
+  offsets.forEach(function(off, i){
+    setTimeout(function(){
+      timersLeft--;
+      attempt(typeFor(i));
+    }, off);
+  });
+  return {
+    postSettled: function(){
+      if(done || postSettledAt) return;
+      postSettledAt = Date.now();
+      timersLeft += 2;
+      setTimeout(function(){
+        timersLeft--;
+        attempt(orderNumber != null ? "status" : "lookup");
+      }, 0);
+      setTimeout(function(){
+        timersLeft--;
+        attempt("lookup");
+      }, 700);
+    }
+  };
 }
 function recoverOrderNumber(placedAt, phone, total){
   var delays = [0, 2000, 5000, 10000, 20000];
@@ -4566,19 +4615,22 @@ $("orderBtn").addEventListener("click", function(){
 
   var orderSentAt = Date.now();
   var postFailed = false;
+  var verifier = null;
   fetch(API_URL, {
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
+  }).then(function(){
+    /* উত্তর এসেছে মানেই সার্ভার কাজ শেষ করেছে, জমা হলে এখনই
+       যাচাইয়ে পাওয়া যাবে। উত্তরের ভেতরটা no-cors এ পড়া যায়
+       না, তাই সফল ধরা হয় না, শুধু যাচাই তাড়াতাড়ি শুরু হয়। */
+    if(verifier) verifier.postSettled();
   }).catch(function(){ postFailed = true; });
-  /* যাচাই POST শেষ হওয়ার অপেক্ষা করে না। 1 সেকেন্ড পরে শুরু হয়
-     যাতে POST আগে সার্ভারে পৌঁছে সারিতে এগিয়ে থাকে, তারপর
-     যাচাইয়ের ডাক অর্ডার জমা হওয়ার সঙ্গে সঙ্গেই মিলে যায়।
-     no-cors এ response পড়া যায় না, তাই যাচাই ছাড়া সফল পেজ নয়।
-     যাচাই না হলে কার্ট অক্ষত, আবার চেষ্টা বা WhatsApp। */
-  setTimeout(function(){
-    verifyPlacedOrder(orderNumber, phone, orderGrandTotal, orderSentAt, function(verifiedNumber){
+  /* যাচাই POST-এর পাশাপাশি ধাপে ধাপে চলে, backend-এ lock ছাড়া
+     পড়ে বলে POST-এর পেছনে আটকায় না। যাচাই না হলে কার্ট অক্ষত,
+     আবার চেষ্টা বা WhatsApp। */
+  verifier = verifyPlacedOrder(orderNumber, phone, orderGrandTotal, orderSentAt, function(verifiedNumber){
     if(verifiedNumber == null){
       finishOrder();
       hideSendingOverlay();
@@ -4633,8 +4685,7 @@ $("orderBtn").addEventListener("click", function(){
     void ov.offsetWidth;
     ov.classList.add("play");
     $("riderHome").focus({ preventScroll:true });
-    });
-  }, 1000);
+  });
   });
   }
   if(menuFresh) afterMenuCheck();
@@ -4913,7 +4964,7 @@ function loadMenuFromApi(doneCb){
   script.onerror = apiFailed;
   script.src = API_URL + "?action=menu&callback=" + cbName;
   document.head.appendChild(script);
-  setTimeout(apiFailed, 15000);
+  setTimeout(apiFailed, 8000);
 }
 
 /* ================= শুরু ================= */
