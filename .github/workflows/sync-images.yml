@@ -1,0 +1,69 @@
+name: ছবি সিঙ্ক ও Firebase deploy
+
+on:
+  schedule:
+    # প্রতি 10 মিনিটে। GitHub ব্যস্ত থাকলে কিছুটা দেরি হতে পারে।
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# একই সময়ে দুটি রান চলবে না, পরেরটা অপেক্ষা করবে।
+concurrency:
+  group: sync-images
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: রিপো নামানো
+        uses: actions/checkout@v4
+
+      - name: Python সেটআপ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ছবির লাইব্রেরি বসানো
+        run: pip install --quiet Pillow
+
+      - name: নতুন ছবি সিঙ্ক
+        id: sync
+        run: python3 sync-images.py
+
+      - name: Node সেটআপ
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Firebase deploy
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT Secret বসানো নেই। README দেখুন।"
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-key.json"
+          npm install --global --silent firebase-tools
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json" \
+            firebase deploy --only hosting --project panchforon-5b377 --non-interactive
+          rm -f "$RUNNER_TEMP/firebase-key.json"
+
+      - name: বদলে যাওয়া ফাইল রিপোতে রাখা
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html public/assets
+          if git diff --cached --quiet; then
+            echo "commit করার মতো বদল নেই।"
+            exit 0
+          fi
+          git commit -m "নতুন আপলোড করা ছবি সিঙ্ক"
+          git push

@@ -1,0 +1,20 @@
+# গোপন তথ্য কখনো রিপোতে নয়
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+firebase-key.json
+service-account*.json
+*credentials*.json
+local.properties
+
+# কাজের অস্থায়ী ফাইল
+node_modules/
+__pycache__/
+*.pyc
+.sync-images-state.json
+.sync-images.lock
+*.tmp
+.DS_Store
