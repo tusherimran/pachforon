@@ -191,6 +191,30 @@ input,select,textarea{font-family:inherit}
 .stepper button:disabled:active{transform:none}
 .cartbar.closed .cartbar-inner{background:linear-gradient(180deg,#4a443d,#38332d);color:#e8e0d4}
 .cartbar.closed button{background:#2a2622;color:#cbbfab}
+/* হোম ডেলিভারি বন্ধ আর কার্ট খালি: মাঝখানে সাজানো কার্ড,
+   শুধু বাইক দোলে, উপরে Zzz ভেসে ওঠে */
+.closed-scene{display:none}
+.cartbar.closed-empty .cartbar-inner{
+  flex-direction:column;align-items:center;text-align:center;gap:2px;
+  background:#241d17;border:1px solid #3a2f24;color:#fff;
+  padding:14px 16px 16px;border-radius:18px;
+}
+.cartbar.closed-empty button{display:none}
+.cartbar.closed-empty .meta{flex:none;width:100%}
+.cartbar.closed-empty .meta .t1{font-size:19px;font-weight:800;line-height:1.35}
+.cartbar.closed-empty .meta .t2{font-size:13px;color:#c9b8a3;opacity:1;margin-top:6px}
+.cartbar.closed-empty .closed-scene{
+  display:flex;position:relative;height:86px;width:100%;
+  align-items:flex-end;justify-content:center;
+}
+.closed-bike{font-size:60px;line-height:1;animation:closedBikeBob 2.2s ease-in-out infinite;will-change:transform}
+@keyframes closedBikeBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.closed-zzz{position:absolute;top:0;left:54%;font-weight:800;color:#ffb26b;line-height:1}
+.closed-zzz span{display:inline-block;opacity:0;animation:closedZFloat 2.6s ease-in-out infinite;will-change:transform,opacity}
+.closed-zzz span:nth-child(2){animation-delay:.85s;font-size:21px}
+.closed-zzz span:nth-child(3){animation-delay:1.7s;font-size:28px}
+@keyframes closedZFloat{0%{opacity:0;transform:translateY(8px) scale(.65)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.2)}}
+body.cartbar-closed-empty{padding-bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
 /* ---------- শেষ অর্ডারের ব্যানার ---------- */
 .last-order-wrap{margin-top:0}
@@ -1021,6 +1045,8 @@ input[type=file].hidden-file{position:absolute;width:1px;height:1px;opacity:0;ov
   .last-order-icon svg,.last-order-icon .bike-wheel,.last-order-icon .bike-speed,.last-order-spinner{animation:none}
   .add-btn.is-trending,.pop-add .wave-badge{animation:none}
   .trend-ember{animation:none;opacity:0}
+  .closed-bike,.closed-zzz span{animation:none}
+  .closed-zzz span{opacity:.9}
 }
 </style>
 <noscript><style>.gallery .reveal{opacity:1;transform:none}</style></noscript>
@@ -1127,6 +1153,7 @@ function localImageUrl(url){
 
 <div class="cartbar" id="cartbar">
   <div class="cartbar-inner">
+    <div class="closed-scene" aria-hidden="true"><span class="closed-bike">🛵</span><div class="closed-zzz"><span>z</span><span>z</span><span>Z</span></div></div>
     <div class="meta">
       <div class="t1" id="cartbarTotal">৳0</div>
       <div class="t2" id="cartbarCount">0টি আইটেম কার্টে আছে</div>
@@ -3050,8 +3077,17 @@ function renderCartBar(pulse){
   var badge = $("cartBadge");
   if(badge){ badge.textContent = bn(c); badge.classList.toggle("show", c > 0); }
   bar.classList.toggle("closed", !deliveryOpen);
+  bar.classList.toggle("closed-empty", !deliveryOpen && c === 0);
+  document.body.classList.toggle("cartbar-closed-empty", !deliveryOpen && c === 0);
   if(!deliveryOpen && c === 0){
-    $("cartbarTotal").textContent = deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ" : "ডেলিভারি " + deliveryStartLabel + " শুরু হবে";
+    if(deliveryOffMode()){
+      $("cartbarTotal").innerHTML = "আজ হোম ডেলিভারি বন্ধ";
+    } else if(deliveryStartLabel.indexOf("আগামীকাল ") === 0){
+      $("cartbarTotal").innerHTML = "হোম ডেলিভারি আগামীকাল<br>" +
+        esc(deliveryStartLabel.slice("আগামীকাল ".length)) + " শুরু হবে";
+    } else {
+      $("cartbarTotal").innerHTML = "হোম ডেলিভারি<br>" + esc(deliveryStartLabel) + " শুরু হবে";
+    }
     $("cartbarCount").textContent = "রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা";
     $("openCart").textContent = deliveryStartLabel;
     $("openCart").disabled = true;
@@ -3059,7 +3095,7 @@ function renderCartBar(pulse){
     $("cartbarTotal").textContent = "মোট " + taka(Math.max(0, cartTotal() - couponDiscount(cartTotal())));
     $("cartbarCount").textContent = deliveryOpen
       ? bn(c) + "টি আইটেম কার্টে আছে"
-      : (deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ" : "ডেলিভারি " + deliveryStartLabel + " শুরু হবে");
+      : (deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে");
     $("openCart").textContent = "অর্ডার করুন →";
     $("openCart").disabled = false;
   }
