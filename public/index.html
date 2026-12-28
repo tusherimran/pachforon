@@ -263,7 +263,7 @@ input,select,textarea{font-family:inherit}
 .pop-add{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:linear-gradient(180deg,var(--orange),var(--orange2));color:#241300;font-size:15.5px;font-weight:700}
 .pop-add:active{transform:scale(.96)}
 .pop-add:disabled{max-width:132px}
-.pop-add.in-cart{background:var(--bg2);color:var(--orange);border:1.5px solid var(--orange)}
+.pop-action{flex:0 0 auto;display:inline-flex}
 /* স্কেলেটন: আসল কার্ডের মাপেই জায়গা ধরে থাকে, ধূসর ঝিলিক চলে।
    কার্ড তৈরি হলেই স্কেলেটন সরে কার্ড এনিমেশন নিয়ে আসে, পেজ ঠেলে না। */
 .pop-skel{pointer-events:none}
@@ -1093,7 +1093,7 @@ function localImageUrl(url){
      সার্ভারের নতুন তালিকা দিয়ে এই কার্ড বদলে যায়। স্কেলেটন নেই। -->
 <section class="gallery wrap" id="gallerySection">
   <h2 class="reveal" data-reveal-key="pop-head">জনপ্রিয় খাবার</h2>
-  <div class="gallery-row" id="galleryRow"><article class="pop-card reveal" data-reveal-key="pop-rice-2" data-pop-static="rice-2"><div class="pop-img-wrap" style="background-image:url(assets/cat-rice-v1.webp)"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-0" style="transition-delay:45ms" data-pop-static="meatbox-0"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-5" style="transition-delay:90ms" data-pop-static="meatbox-5"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></div></div></article></div>
+  <div class="gallery-row" id="galleryRow"><article class="pop-card reveal" data-reveal-key="pop-rice-2" data-pop-static="rice-2"><div class="pop-img-wrap" style="background-image:url(assets/cat-rice-v1.webp)"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><span class="pop-action" data-pop-action="rice-2"><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-0" style="transition-delay:45ms" data-pop-static="meatbox-0"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-0"><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-5" style="transition-delay:90ms" data-pop-static="meatbox-5"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-5"><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article></div>
 </section>
 <noscript><style>.gallery .reveal{opacity:1;transform:none}</style></noscript>
 
@@ -2439,8 +2439,9 @@ function buildPopularCards(row, entries){
         (idx === 0 ? 'loading="eager" fetchpriority="high">' : 'loading="lazy">') + '</div>' +
         '<div class="pop-body"><div class="pop-name">' + esc(it.name) + '</div>' +
         '<div class="pop-row"><span class="pop-price">' + taka(it.price) + '</span>' +
+        '<span class="pop-action" data-pop-action="' + esc(it.id) + '">' +
         '<button type="button" class="pop-add" data-pop-add="' + esc(it.id) + '" ' +
-        'aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button></div></div>';
+        'aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div>';
       var img = card.querySelector("img");
       img.onload = function(){ popMarkImgLoaded(img); };
       img.onerror = function(){
@@ -2455,28 +2456,38 @@ function buildPopularCards(row, entries){
 function syncPopularButtons(){
   var row = $("galleryRow");
   if(!row) return;
-  Array.prototype.forEach.call(row.querySelectorAll("[data-pop-add]"), function(btn){
-    var qty = cart[btn.dataset.popAdd] || 0;
-    var popIt = (typeof itemById === "function") ? itemById(btn.dataset.popAdd) : null;
+  Array.prototype.forEach.call(row.querySelectorAll("[data-pop-action]"), function(box){
+    var id = box.dataset.popAction;
+    var qty = cart[id] || 0;
+    var popIt = (typeof itemById === "function") ? itemById(id) : null;
+    var name = popIt ? popIt.name : "";
     /* জনপ্রিয় সেকশনে ট্রেন্ডিং লেবেল আর লাল ঢেউ থাকে না,
        সাধারণ বাটনই থাকে। মেনু আর কম্বোতে আগের মতোই। */
-    var card = btn.closest ? btn.closest(".pop-card") : null;
+    var card = box.closest ? box.closest(".pop-card") : null;
     if(card){
       card.classList.remove("is-trending");
       var ribbon = card.querySelector(".trend-label");
       if(ribbon) ribbon.parentNode.removeChild(ribbon);
     }
-    btn.disabled = !deliveryOpen;
-    btn.classList.remove("is-trending");
+    /* অবস্থা একই থাকলে আবার বসানো হয় না, বাটন ঝলকায় না */
+    var state = !deliveryOpen ? "closed:" + deliveryStartLabel : "qty:" + qty;
+    if(box.dataset.popState === state) return;
+    box.dataset.popState = state;
     if(!deliveryOpen){
-      btn.textContent = deliveryStartLabel;
+      /* ডেলিভারি বন্ধ থাকলে আগের ধূসর বাটনই থাকে */
+      box.innerHTML = '<button type="button" class="pop-add" data-pop-add="' + esc(id) + '" disabled aria-label="' +
+        esc(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে") + '">' +
+        esc(deliveryStartLabel) + '</button>';
+    } else if(qty === 0){
+      box.innerHTML = '<button type="button" class="pop-add" data-pop-add="' + esc(id) + '" aria-label="' +
+        esc(name + " কার্টে যোগ করুন") + '">+ যোগ করুন</button>';
     } else {
-      btn.textContent = qty > 0 ? "কার্টে " + bn(qty) + "টি, আরো যোগ করুন" : "+ যোগ করুন";
+      /* কার্টে থাকলে মেনুর আইটেমের মতোই − সংখ্যা + স্টেপার */
+      box.innerHTML = '<div class="stepper">' +
+        '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(name + " একটি কমান") + '">−</button>' +
+        '<span class="qty" aria-label="পরিমাণ">' + bn(qty) + '</span>' +
+        '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(name + " একটি বাড়ান") + '">+</button></div>';
     }
-    btn.setAttribute("aria-label", !deliveryOpen
-      ? (deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে")
-      : ((popIt ? popIt.name + " " : "") + "কার্টে যোগ করুন"));
-    btn.classList.toggle("in-cart", deliveryOpen && qty > 0);
   });
 }
 var popVisible = true, popRevealed = false, popDir = 1;
