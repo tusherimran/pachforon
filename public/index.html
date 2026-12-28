@@ -1220,7 +1220,7 @@ function localImageUrl(url){
   <div class="drawer-foot">
     <div id="cartSummary"></div>
     <div class="order-error" id="orderError" role="alert">
-      <p>দুঃখিত, অর্ডারটি পাঠানো যায়নি। ইন্টারনেট সংযোগে সমস্যা হতে পারে। কার্ট ঠিক আছে, আবার চেষ্টা করুন অথবা WhatsApp এ অর্ডারটি পাঠিয়ে দিন (WhatsApp খুললে সবুজ <b>Send / পাঠান</b> বাটন চাপতে হবে)।</p>
+      <p id="orderErrorText">দুঃখিত, অর্ডারটি পাঠানো যায়নি। ইন্টারনেট সংযোগে সমস্যা হতে পারে। কার্ট ঠিক আছে, আবার চেষ্টা করুন অথবা WhatsApp এ অর্ডারটি পাঠিয়ে দিন (WhatsApp খুললে সবুজ <b>Send / পাঠান</b> বাটন চাপতে হবে)।</p>
       <a id="orderErrorWa" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.4-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg>
         WhatsApp এ অর্ডার পাঠান
@@ -4099,6 +4099,57 @@ function applyRecoveredOrderNumber(placedAt, num){
   }
   return true;
 }
+
+/* অর্ডার পাঠানোর পর সফল পেজের আগে সার্ভারে যাচাই: no-cors POST এর
+   উত্তর পড়া যায় না, সার্ভার অর্ডার ফিরিয়ে দিলেও আগে সফল পেজ
+   দেখাত, কাস্টমারের অর্ডার হারিয়ে যেত। এখন ফোন ও মোট দিয়ে
+   order_number_lookup এ খোঁজা হয়, পাঠানোর সময়ের আগের অর্ডার
+   বাদ দিতে since পাঠানো হয়, পাওয়া নম্বর order_status_check এ
+   ফোনসহ মিলিয়ে তবেই সফল। রিজার্ভ করা নম্বর সার্ভার বদলে দিলে
+   আসল নম্বরটাই ফেরত আসে। সার্ভার ধীর বলে কয়েকবার চেষ্টা হয়।
+   যাচাই না হলে null, কার্ট অক্ষত রেখে আবার চেষ্টা বা WhatsApp। */
+function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
+  var delays = [0, 2500, 5000, 8000, 12000];
+  var attempt = 0;
+  var done = false;
+  function finish(num){
+    if(done) return;
+    done = true;
+    cb(num);
+  }
+  function retry(){
+    if(done) return;
+    attempt++;
+    if(attempt < delays.length) setTimeout(tryOnce, delays[attempt]);
+    else finish(null);
+  }
+  function checkStatus(num, next){
+    lastOrderJsonp(API_URL + "?action=order_status_check&orderNumber=" +
+      encodeURIComponent(num) + "&phone=" + encodeURIComponent(phone),
+      function(data){
+        if(data && data.ok === true && data.found === true) finish(num);
+        else next();
+      });
+  }
+  function tryOnce(){
+    if(done) return;
+    lastOrderJsonp(API_URL + "?action=order_number_lookup&phone=" +
+      encodeURIComponent(phone) + "&total=" + encodeURIComponent(total) +
+      "&since=" + encodeURIComponent(sentAt - 120000), function(data){
+      var n = data && data.ok === true && data.found === true
+        ? Number(data.orderNumber) : NaN;
+      if(isFinite(n) && Math.floor(n) === n && n >= 1000){
+        checkStatus(n, retry);
+        return;
+      }
+      /* মোট মেলেনি হতে পারে, যেমন কুপনে সার্ভারের মোট আলাদা।
+         রিজার্ভ নম্বর আর ফোন মিললে অর্ডার জমা হয়েছে নিশ্চিত। */
+      if(orderNumber != null) checkStatus(orderNumber, retry);
+      else retry();
+    });
+  }
+  setTimeout(tryOnce, delays[0]);
+}
 function recoverOrderNumber(placedAt, phone, total){
   var delays = [0, 2000, 5000, 10000, 20000];
   var attempt = 0;
@@ -4346,13 +4397,28 @@ $("orderBtn").addEventListener("click", function(){
     btn.disabled = cartCount() === 0 || !deliveryOpen;
   }
 
+  var orderSentAt = Date.now();
   fetch(API_URL, {
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   }).then(function(){
-    /* no-cors-এ response পড়া যায় না; পৌঁছেছে ধরে সফল পেজ ও রিজার্ভ করা অর্ডার নম্বর দেখানো হয়। */
+    /* no-cors এ response পড়া যায় না, তাই সার্ভারে যাচাই করে তবেই
+       সফল পেজ। যাচাই না হলে কার্ট অক্ষত, আবার চেষ্টা বা WhatsApp। */
+    $("orderBtnText").textContent = "অর্ডার যাচাই হচ্ছে…";
+    verifyPlacedOrder(orderNumber, phone, orderGrandTotal, orderSentAt, function(verifiedNumber){
+    if(verifiedNumber == null){
+      finishOrder();
+      hideSendingOverlay();
+      $("orderErrorText").innerHTML = "দুঃখিত, অর্ডারটি নিশ্চিত করা যায়নি। কার্ট ঠিক আছে, আবার চেষ্টা করুন অথবা WhatsApp এ অর্ডারটি পাঠিয়ে দিন (WhatsApp খুললে সবুজ <b>Send / পাঠান</b> বাটন চাপতে হবে)।";
+      $("orderErrorWa").href = waUrl;
+      $("orderError").classList.add("show");
+      toast("অর্ডার নিশ্চিত করা যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।");
+      maybePrefetchOrderNumber();
+      return;
+    }
+    orderNumber = verifiedNumber;
     saveCustomer(name, phone, addr, note);
     var oldIds = Object.keys(cart);
     cart = {};
@@ -4395,6 +4461,7 @@ $("orderBtn").addEventListener("click", function(){
     void ov.offsetWidth;
     ov.classList.add("play");
     $("riderHome").focus({ preventScroll:true });
+    });
   }).catch(function(){
     /* নেটওয়ার্ক পুরোপুরি ফেল — কার্ট অক্ষত, WhatsApp অপশন সামনে */
     finishOrder();
