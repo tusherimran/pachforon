@@ -1259,12 +1259,12 @@ function localImageUrl(url){
     <p class="delivery-only">🛵 হোম ডেলিভারি</p>
     <form id="orderForm" novalidate>
       <div class="field" id="fArea">
-        <label for="areaSearch">ডেলিভারির গ্রাম / এলাকা <span class="req">*</span></label>
+        <label for="areaSearch">ডেলিভারির জায়গা <span class="req">*</span></label>
         <div class="area-picker">
-          <input id="areaSearch" type="text" placeholder="গ্রামের নাম লিখুন, যেমন: ঝিকুটিয়া" autocomplete="off" aria-label="গ্রামের নাম লিখে খুঁজুন">
+          <input id="areaSearch" type="text" placeholder="জায়গার নাম লিখুন, যেমন: তলাগ্রাম" autocomplete="off" aria-label="জায়গার নাম লিখে খুঁজুন">
           <button type="button" class="area-clear" id="areaClear" aria-label="বাছাই মুছুন">✕</button>
         </div>
-        <div class="area-list" id="areaList" role="listbox" aria-label="গ্রামের তালিকা"></div>
+        <div class="area-list" id="areaList" role="listbox" aria-label="জায়গার তালিকা"></div>
         <button type="button" class="gps-btn" id="gpsBtn">📍 আমার অবস্থান থেকে হিসাব করুন</button>
         <p class="gps-status" id="gpsStatus"></p>
         <div class="area-info" id="areaInfo"></div>
@@ -1696,213 +1696,95 @@ var DEFAULT_ITEMS = [
   ["fries-0","fries","ফ্রেঞ্চ ফ্রাই/মাসালা/স্পাইসি",100,true,null]
 ];
 
-/* বরুড়া উপজেলার সব গ্রাম — oparbangla.com-এর তালিকা থেকে ১৯৬টি গ্রাম (ইউনিয়নসহ),
-   সঙ্গে পৌরসভা ও ওই তালিকায় না থাকা ৬টি ইউনিয়ন। বাংলা বর্ণানুক্রমে সাজানো।
-   দূরত্ব = কলেজ গেইট থেকে আনুমানিক সড়ক-দূরত্ব (কিমি), আপাতত ইউনিয়নের দূরত্বই ধরা। */
-/* ভেতরে বসানো মেনু: লাইভ ক্রম অনুযায়ী সাজানো */
+/* পরিচিত 86টি জায়গা, কম দূরত্ব থেকে বেশি দূরত্বে সাজানো।
+   নামের পাশে লিস্টের নির্দিষ্ট ডেলিভারি চার্জ দেখায়। */
 var DEFAULT_AREAS = [
-  ["municipality","বরুড়া পৌরসভা (কলেজ গেইট/বাজার এলাকা)","বরুড়া পৌরসভা",0.8,20,"municipality"],
-  ["village-001","অলিতলা","খোশবাস উত্তর",9,null,"village"],
-  ["village-002","অশ্বদিয়া","আড্ডা",14.2,null,"village"],
-  ["village-003","অষ্টদোনা","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-004","আকুসার","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["aganagar","আগানগর (ইউনিয়ন)","আগানগর",6.5,null,"union"],
-  ["adra","আদ্রা (ইউনিয়ন)","আদ্রা",11.1,null,"union"],
-  ["village-005","আমড়াতলী","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-006","আমতলী","ভবানীপুর",6.9,null,"village"],
-  ["village-007","আরিফপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-008","আরুই","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-009","আলোকদিয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-010","ইলাশপুর","চিতড্ডা",8.9,null,"village"],
-  ["village-011","ইসলামপুর","পয়ালগাছা",17.6,null,"village"],
-  ["village-012","উত্তর দিঘলী","ভবানীপুর",6.9,null,"village"],
-  ["village-013","উত্তর লক্ষিপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-014","উত্তর শালুকিয়া","ভবানীপুর",6.9,null,"village"],
-  ["ekbaria","একবাড়িয়া (ইউনিয়ন)","একবাড়িয়া",13.8,null,"union"],
-  ["village-015","এগারগ্রাম","ভবানীপুর",6.9,null,"village"],
-  ["village-016","করিয়া গ্রাম","ভবানীপুর",6.9,null,"village"],
-  ["village-017","কলাখাল","পয়ালগাছা",17.6,null,"village"],
-  ["village-018","কাছিয়াপুকুরিয়া (উত্তর)","শাকপুর",4.2,null,"village"],
-  ["village-019","কাছিয়াপুকুরিয়া (দক্ষিণ)","শাকপুর",4.2,null,"village"],
-  ["village-020","কাজকামতা","পয়ালগাছা",17.6,null,"village"],
-  ["village-021","কাঞ্চনপুর","শাকপুর",4.2,null,"village"],
-  ["village-022","কাটাখলা","খোশবাস উত্তর",9,null,"village"],
-  ["village-023","কানুপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-024","কালরা","পয়ালগাছা",17.6,null,"village"],
-  ["village-025","কালামুড়ি","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-026","কালিকাপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-027","কেশনপাড়","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-028","কেশনপাড়/পদুয়ারপাড়","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-029","খটকপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-030","খন্দকার হুরুয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-031","খয়রাতপাড়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-032","খাজুরিয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-033","খাটলা কান্দিরপাড়","আড্ডা",14.2,null,"village"],
-  ["village-034","খারুল","আড্ডা",14.2,null,"village"],
-  ["village-035","খুগুয়া","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-036","খোশবাস","খোশবাস উত্তর",9,null,"village"],
-  ["village-037","গন্ডামারা","পয়ালগাছা",17.6,null,"village"],
-  ["village-038","গামারুয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["galimpur","গালিমপুর (ইউনিয়ন)","গালিমপুর",9,null,"union"],
-  ["village-039","গোপালনগর","খোশবাস উত্তর",9,null,"village"],
-  ["village-040","গোবিন্দপুর","আড্ডা",14.2,null,"village"],
-  ["village-041","গোবিন্দপুর","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-042","চন্ডিপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-043","চালিয়া","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-044","চিতডডা","চিতড্ডা",8.9,null,"village"],
-  ["village-045","চেঙ্গাহাটা","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-046","চৌওরী","শাকপুর",4.2,null,"village"],
-  ["village-047","ছিকুটিপাড়া","ভবানীপুর",6.9,null,"village"],
-  ["village-048","ছোট ভাতুয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-049","ছোট হরিপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-050","ছোটতুলাগাও","আড্ডা",14.2,null,"village"],
-  ["village-051","ছোটতুলাগাঁও","আড্ডা",14.2,null,"village"],
-  ["village-052","ছোটপুটিয়া","আড্ডা",14.2,null,"village"],
-  ["village-053","ছোটশাকপুর","শাকপুর",4.2,null,"village"],
-  ["village-054","জয়কামতা","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-055","জয়নগর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-056","জয়াগ","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-057","জাঙ্গাঁলীয়া","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-058","জানরা","পয়ালগাছা",17.6,null,"village"],
-  ["village-059","জালগাঁও","ভবানীপুর",6.9,null,"village"],
-  ["village-060","জালালপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-061","জীবনপুর","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["jhalam","ঝলম (ইউনিয়ন)","ঝলম",6.3,null,"union"],
-  ["village-062","ঝাগুরিয়া","শাকপুর",4.2,null,"village"],
-  ["village-063","ঝিকুটিয়া","ভবানীপুর",6.9,null,"village"],
-  ["village-064","ডাবুরিয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-065","ডিমডুল","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-066","ডুমুরিয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-067","তাড়াপুকুরিয়া","শাকপুর",4.2,null,"village"],
-  ["village-068","তালুকপাড়া","ভবানীপুর",6.9,null,"village"],
-  ["village-069","দঃ হোসেনপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-070","দরগারনামা","ভবানীপুর",6.9,null,"village"],
-  ["village-071","দাদিসার","খোশবাস উত্তর",9,null,"village"],
-  ["village-072","দিঘলিয়া","আড্ডা",14.2,null,"village"],
-  ["village-073","দিঘলী","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-074","দীঘলগাঁও","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-075","দুর্গাপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-076","দেওয়াইরপাড়","পয়ালগাছা",17.6,null,"village"],
-  ["village-077","দোঘই","পয়ালগাছা",17.6,null,"village"],
-  ["village-078","দৌলতপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-079","ধনিশ্বর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-080","ধুলিয়ামুড়ি","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-081","নবীপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-082","নরসিংহপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-083","নরিন্দ","ভবানীপুর",6.9,null,"village"],
-  ["village-084","নলুয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-085","নলুয়াচাদপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-086","নশরতপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-087","নাটেহর","ভবানীপুর",6.9,null,"village"],
-  ["village-088","নারায়নপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-089","নারায়নপুর","পয়ালগাছা",17.6,null,"village"],
-  ["village-090","নিচিন্তপুর","শাকপুর",4.2,null,"village"],
-  ["village-091","নিশ্চন্তপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-092","নোয়াদ্দা","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-093","নোয়াপাড়া","খোশবাস উত্তর",9,null,"village"],
-  ["village-094","নোয়াপাড়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-095","পদুয়া","পয়ালগাছা",17.6,null,"village"],
-  ["village-096","পয়ালগচ্ছ","খোশবাস উত্তর",9,null,"village"],
-  ["village-097","পয়ালগাছা","পয়ালগাছা",17.6,null,"village"],
-  ["village-098","পশ্চিম আড্ডা","আড্ডা",14.2,null,"village"],
-  ["village-099","পশ্চিম পিলগিরী","আড্ডা",14.2,null,"village"],
-  ["village-100","পাচথুবী","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-101","পাচপাড়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-102","পাড়াবাগমারা","পয়ালগাছা",17.6,null,"village"],
-  ["village-103","পূর্ব আড্ডা","আড্ডা",14.2,null,"village"],
-  ["village-104","পূর্ব নলুয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-105","পূর্ব পদুয়া","ভবানীপুর",6.9,null,"village"],
-  ["village-106","পূর্ব পাচপুকুরিয়া","ভবানীপুর",6.9,null,"village"],
-  ["village-107","পূর্ব পিলগিরী","আড্ডা",14.2,null,"village"],
-  ["village-108","পূর্ব রসূলপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-109","পূর্বনারায়নপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-110","পূর্বশিলমুড়ী","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-111","পেড্ডা","পয়ালগাছা",17.6,null,"village"],
-  ["village-112","পেরুল","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-113","পোমতলা","ভবানীপুর",6.9,null,"village"],
-  ["village-114","পোম্বাইশ","আড্ডা",14.2,null,"village"],
-  ["village-115","প্রসাদপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-116","ফলকামুড়ী","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-117","ফেনুয়া","শাকপুর",4.2,null,"village"],
-  ["village-118","বকুসার","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-119","বড় ভাতুয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-120","বড়কৈয়নি","শাকপুর",4.2,null,"village"],
-  ["village-121","বড়পুটিয়া","আড্ডা",14.2,null,"village"],
-  ["village-122","বড়লক্ষিপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-123","বড়হাঙ্গীনা","ভবানীপুর",6.9,null,"village"],
-  ["village-124","বদরপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-125","বরইয়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-126","বাঁশপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-127","বাঘমারা","আড্ডা",14.2,null,"village"],
-  ["village-128","বালুয়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-129","বাশতলী","খোশবাস উত্তর",9,null,"village"],
-  ["village-130","বিষুপুর","পয়ালগাছা",17.6,null,"village"],
-  ["village-131","বেকী","শাকপুর",4.2,null,"village"],
-  ["village-132","বেগার্ত্তাপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-133","বেজিমারা","আড্ডা",14.2,null,"village"],
-  ["village-134","বৈছাপুকুরিয়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-135","বোয়ালিয়া","আড্ডা",14.2,null,"village"],
-  ["village-136","বোয়ালিয়া","শাকপুর",4.2,null,"village"],
-  ["village-137","ভদ্রারপাড়","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-138","ভবগ্রাম","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-139","ভবানীপুর","ভবানীপুর",6.9,null,"village"],
-  ["bhauksar","ভাউকসার (ইউনিয়ন)","ভাউকসার",8,null,"union"],
-  ["village-140","ভাতেশ্বর","আড্ডা",14.2,null,"village"],
-  ["village-141","ভারুল","পয়ালগাছা",17.6,null,"village"],
-  ["village-142","ভৈষখলা","ভবানীপুর",6.9,null,"village"],
-  ["village-143","ভৌওরী","শাকপুর",4.2,null,"village"],
-  ["village-144","মইশাইর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-145","মগপুকুরিয়া","পয়ালগাছা",17.6,null,"village"],
-  ["village-146","মথুরাপুর","পয়ালগাছা",17.6,null,"village"],
-  ["village-147","মধুপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-148","মধ্যলক্ষ্মীপুর (পশ্চিম)","শাকপুর",4.2,null,"village"],
-  ["village-149","মধ্যলক্ষ্মীপুর (পূর্ব)","শাকপুর",4.2,null,"village"],
-  ["village-150","মনুয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-151","মনোহরা","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-152","মস্কিপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-153","মহেশপুর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-154","মাইজপুকুরিয়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-155","মাটিয়ারা","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-156","মানিকসার","পয়ালগাছা",17.6,null,"village"],
-  ["village-157","মান্দারতলী","পয়ালগাছা",17.6,null,"village"],
-  ["village-158","মুকুন্দপুর","চিতড্ডা",8.9,null,"village"],
-  ["village-159","মুগুজী","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-161","মুড়িয়ারা","চিতড্ডা",8.9,null,"village"],
-  ["village-162","মোহাম্মদপুর","চিতড্ডা",8.9,null,"village"],
-  ["village-163","যোগী পুকুরিয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-164","রতনপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-165","রহিমপুর","খোশবাস উত্তর",9,null,"village"],
-  ["village-166","রাজপুর","শাকপুর",4.2,null,"village"],
-  ["village-167","রাজামারা","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-168","রামপুর","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-169","রামমোহন","খোশবাস উত্তর",9,null,"village"],
-  ["village-170","লক্ষীপুর","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-171","লিগনসার","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-172","শাইলচোঁ","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-173","শাকপুর (উত্তরপশ্চিমাংশ)","শাকপুর",4.2,null,"village"],
-  ["village-174","শাকপুর (উত্তরপূর্বাংশ)","শাকপুর",4.2,null,"village"],
-  ["village-175","শাকপুর (পূর্ব + পশ্চিমদক্ষিণ)","শাকপুর",4.2,null,"village"],
-  ["village-176","শিকারপুর","ভবানীপুর",6.9,null,"village"],
-  ["village-177","শিয়ালধাইর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-178","শিয়ালোড়া","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-179","শিলমুড়ী","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-180","শোলপুকুরিয়া","পয়ালগাছা",17.6,null,"village"],
-  ["village-181","শোলা পুকুরিয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-182","শ্বশুরকাটা","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-183","শ্রীরামপুর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-184","সাতবাড়ীয়া","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-185","সিংগুরিয়া","লক্ষ্মীপুর",22.3,null,"village"],
-  ["village-186","সুদ্রা","পয়ালগাছা",17.6,null,"village"],
-  ["village-187","সুন্দরদৌল","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-188","সুরচোঁ","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-189","সুলতানপুর","শিলমুড়ী উত্তর",4.3,null,"village"],
-  ["village-190","হরিপুর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-191","হাটপুকুরিয়া","পয়ালগাছা",17.6,null,"village"],
-  ["village-192","হাড়িয়াভিটা","আড্ডা",14.2,null,"village"],
-  ["village-193","হালগাঁও","পয়ালগাছা",17.6,null,"village"],
-  ["village-194","হুগলী","শিলমুড়ী দক্ষিণ",6.3,null,"village"],
-  ["village-195","হোসেনপুর","খোশবাস দক্ষিণ",4.7,null,"village"],
-  ["village-196","হোসেনপুর","পয়ালগাছা",17.6,null,"village"]
+  ["place001", "কলেজ গেইট", "", 0, 0, "village"],
+  ["place002", "বরুড়া সরকারি কলেজ এলাকা", "", 0.2, 5, "village"],
+  ["place003", "বরুড়া বাজার", "", 0.8, 5, "village"],
+  ["place004", "অফিস পাড়া", "", 1, 5, "village"],
+  ["place005", "উপজেলা পরিষদ এলাকা", "", 1, 5, "village"],
+  ["place006", "বরুড়া থানা এলাকা", "", 1, 5, "village"],
+  ["place007", "মৌলভী বাজার", "", 1, 5, "village"],
+  ["place008", "পৌর ভবন এলাকা", "", 1.2, 10, "village"],
+  ["place009", "চৌরাস্তা", "", 1.5, 10, "village"],
+  ["place010", "তলাগ্রাম", "", 1.5, 10, "village"],
+  ["place011", "দেওড়া পূর্ব অংশ", "", 2, 10, "village"],
+  ["place012", "নয়নতলা", "", 2, 10, "village"],
+  ["place013", "বাগমারা", "", 2, 10, "village"],
+  ["place014", "শালুকিয়া", "", 2, 10, "village"],
+  ["place015", "কামেড্ডা", "", 2.5, 15, "village"],
+  ["place016", "দেওড়া পশ্চিম অংশ", "", 2.5, 15, "village"],
+  ["place017", "লতিফপুর", "", 2.5, 15, "village"],
+  ["place018", "সাউদমারা", "", 2.5, 15, "village"],
+  ["place019", "হবিরগাঁও", "", 2.5, 15, "village"],
+  ["place020", "জিনসার", "", 3, 15, "village"],
+  ["place021", "দক্ষিণ পাঁচপুকুরিয়া", "", 3, 15, "village"],
+  ["place022", "বড়ইয়া", "", 3, 15, "village"],
+  ["place023", "বেলভূজ", "", 3, 15, "village"],
+  ["place024", "সাহারপদুয়া", "", 3, 15, "village"],
+  ["place025", "সোমারগাঁও", "", 3, 15, "village"],
+  ["place026", "কলিঞ্জিপাড়া", "", 3.5, 20, "village"],
+  ["place027", "পুরানকাদবা", "", 3.5, 20, "village"],
+  ["place028", "কসামী", "", 4, 20, "village"],
+  ["place029", "কাসেড্ডা", "", 4, 20, "village"],
+  ["place030", "নিশ্চিন্তপুর", "", 4, 20, "village"],
+  ["place031", "হুরুয়া", "", 4, 20, "village"],
+  ["place032", "শাকপুর নতুন বাজার", "", 4.2, 25, "village"],
+  ["place033", "শাকপুর পুরাতন বাজার", "", 4.2, 25, "village"],
+  ["place034", "কাঞ্চনপুর", "", 4.2, 25, "village"],
+  ["place035", "ছোটশাকপুর", "", 4.2, 25, "village"],
+  ["place036", "নিচিন্তপুর", "", 4.2, 25, "village"],
+  ["place037", "শাকপুর", "", 4.2, 25, "village"],
+  ["place038", "সুলতানপুর বাজার", "", 4.3, 25, "village"],
+  ["place039", "শিলমুড়ী উত্তর", "", 4.3, 25, "village"],
+  ["place040", "অর্জুনতলা", "", 4.5, 25, "village"],
+  ["place041", "শুশুন্ডা", "", 4.5, 25, "village"],
+  ["place042", "মহেশপুর বাজার", "", 4.7, 25, "village"],
+  ["place043", "হরিপুর বাজার", "", 4.7, 25, "village"],
+  ["place044", "খোশবাস দক্ষিণ", "", 4.7, 25, "village"],
+  ["place045", "জয়নগর", "", 4.7, 25, "village"],
+  ["place046", "হোসেনপুর", "", 4.7, 25, "village"],
+  ["place047", "কাজীর বাজার", "", 5, 25, "village"],
+  ["place048", "গনকখুলী বাজার", "", 6, 30, "village"],
+  ["place049", "চিলোনিয়া বাজার", "", 6, 30, "village"],
+  ["place050", "আমড়াতলী বাজার", "", 6.3, 35, "village"],
+  ["place051", "ঝলম বাজার", "", 6.3, 35, "village"],
+  ["place052", "ধনিশ্বর বাজার", "", 6.3, 35, "village"],
+  ["place053", "লগ্নসার বাজার", "", 6.3, 35, "village"],
+  ["place054", "শিলমুড়ী বাজার", "", 6.3, 35, "village"],
+  ["place055", "শিলমুড়ী দক্ষিণ", "", 6.3, 35, "village"],
+  ["place056", "আগানগর", "", 6.5, 35, "village"],
+  ["place057", "আমতলী", "", 6.9, 35, "village"],
+  ["place058", "এগারগ্রাম", "", 6.9, 35, "village"],
+  ["place059", "ভবানীপুর", "", 6.9, 35, "village"],
+  ["place060", "পেরপেটি বাজার", "", 7, 35, "village"],
+  ["place061", "শশইয়া বাজার", "", 7, 35, "village"],
+  ["place062", "সোনাইমুড়ী বাজার", "", 7, 35, "village"],
+  ["place063", "বাতাইছড়ি বাজার", "", 8, 40, "village"],
+  ["place064", "ভাউকসার বাজার", "", 8, 40, "village"],
+  ["place065", "ইলাশপুর", "", 8.9, 45, "village"],
+  ["place066", "চিতড্ডা", "", 8.9, 45, "village"],
+  ["place067", "খোশবাস বাজার", "", 9, 45, "village"],
+  ["place068", "রামমোহন বাজার", "", 9, 45, "village"],
+  ["place069", "খোশবাস উত্তর", "", 9, 45, "village"],
+  ["place070", "গালিমপুর", "", 9, 45, "village"],
+  ["place071", "আদ্রা", "", 11.1, 60, "village"],
+  ["place072", "একবাড়িয়া বাজার", "", 13.8, 70, "village"],
+  ["place073", "অশ্বদিয়া বাজার", "", 14.2, 75, "village"],
+  ["place074", "আড্ডা বাজার", "", 14.2, 75, "village"],
+  ["place075", "পশ্চিম আড্ডা", "", 14.2, 75, "village"],
+  ["place076", "পূর্ব আড্ডা", "", 14.2, 75, "village"],
+  ["place077", "পয়ালগাছা বাজার", "", 17.6, 90, "village"],
+  ["place078", "সরাফতি পদয়ার বাজার", "", 17.6, 90, "village"],
+  ["place079", "পদুয়া", "", 17.6, 90, "village"],
+  ["place080", "লক্ষীপুর বাজার", "", 22.3, 115, "village"],
+  ["place081", "কালিকাপুর", "", 22.3, 115, "village"],
+  ["place082", "দুর্গাপুর", "", 22.3, 115, "village"],
+  ["place083", "দৌলতপুর", "", 22.3, 115, "village"],
+  ["place084", "নলুয়া", "", 22.3, 115, "village"],
+  ["place085", "পাচথুবী", "", 22.3, 115, "village"],
+  ["place086", "পেরুল", "", 22.3, 115, "village"]
 ];
 
 /* ভেতরে বসানো মেনু: লাইভ ক্রম অনুযায়ী সাজানো */
@@ -1918,7 +1800,7 @@ var EMBEDDED_POPULAR = [{"id": "rice-2", "count": 15, "imageUrl": "https://drive
    বসানো পুরনো ক্রম ঝলক দিয়ে 3-4 সেকেন্ড পর বদলে যায় না।
    সার্ভারের উত্তর এলে সেটাই শেষ কথা, সেভটাও নতুন করে লেখা হয়।
    সেভ করা ডেটা নষ্ট হলে ভেতরে বসানো মেনুই দেখায়। */
-var MENU_CACHE_KEY = "pfMenuCacheV1";
+var MENU_CACHE_KEY = "pfMenuCacheV2";
 function cacheText(v, max){
   if(typeof v !== "string") return "";
   var t = cleanVisible(v);
@@ -2961,15 +2843,9 @@ function areaSub(a){
 }
 function sortedAreas(){
   return S.areas.slice().sort(function(x, y){
-    if(x.id === "municipality") return -1;
-    if(y.id === "municipality") return 1;
-    var c = 0;
-    try{ c = x.name.localeCompare(y.name, "bn"); }catch(e){ c = x.name < y.name ? -1 : (x.name > y.name ? 1 : 0); }
-    if(c !== 0) return c;
-    try{ return (x.union || "").localeCompare(y.union || "", "bn"); }catch(e){ return 0; }
+    return (x.km - y.km);
   });
-}
-var lastCartRemovedAt = 0;
+}var lastCartRemovedAt = 0;
 var lastCartPriceChangedAt = 0;
 /* শেষ তাজা মেনু যাচাই কখন শুরু ও শেষ হয়েছে। কার্ট খুললেই পেছনে
    যাচাই চলে, অর্ডারের সময় সেটা শেষ থাকলে আর অপেক্ষা নয়। */
@@ -2995,13 +2871,10 @@ function chargeForKm(km){
 }
 function deliveryInfo(){
   if(gpsKm !== null) return { type:"gps", km:gpsKm, charge:chargeForKm(gpsKm), label:"এলাকা: আমার অবস্থান (GPS)" };
-  if(selectedAreaId === "__other") return { type:"other", km:null, charge:null, label:"এলাকা: অন্যান্য এলাকা" };
   var a = areaById(selectedAreaId);
   if(!a) return { type:"none", km:null, charge:null, label:"" };
   var charge = (a.override !== null && isFinite(a.override)) ? +a.override : chargeForKm(a.km);
-  var label = (a.type === "village")
-    ? "গ্রাম: " + areaLabel(a)
-    : "এলাকা: " + areaLabel(a);
+  var label = "এলাকা: " + areaLabel(a);
   return { type:"area", km:a.km, charge:charge, label:label, override:(a.override !== null) };
 }
 
@@ -3642,11 +3515,8 @@ function renderDrawer(){
       var kmText = di.km !== null ? ' (আনুমানিক ' + bnKm(di.km) + ' কিমি)' : '';
       deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ' + kmText + '</span><span>' + taka(di.charge) + '</span></div>';
       grand = sub - discount + di.charge;
-    } else if(di.type === "other"){
-      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>অর্ডার কনফার্মের সময় জানানো হবে</span></div>';
-      grand = sub - discount;
     } else {
-      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>এলাকা বাছলেই হিসাব হবে</span></div>';
+      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>জায়গা বাছলেই হিসাব হবে</span></div>';
       grand = sub - discount;
     }
     var discountRow = discount > 0
@@ -3681,14 +3551,13 @@ drawer.addEventListener("click", function(e){
 
 /* ================= এলাকা ও GPS ================= */
 function selectedAreaLabel(){
-  if(selectedAreaId === "__other") return "অন্যান্য এলাকা (ঠিকানা লিখুন)";
   var a = areaById(selectedAreaId);
   return a ? areaLabel(a) : "";
 }
-/* সফল পেইজের সাইনবোর্ডে শুধু গ্রামের নাম: বন্ধনীর অংশ ও ইউনিয়নের লেখা বাদ।
-   অন্যান্য এলাকা বা GPS হলে "আপনার বাড়ি"। */
+/* সফল পেইজের সাইনবোর্ডে শুধু জায়গার নাম: বন্ধনীর অংশ ও ইউনিয়নের লেখা বাদ।
+   GPS হলে "আপনার বাড়ি"। */
 function successVillageName(){
-  if(gpsKm !== null || selectedAreaId === "__other") return "আপনার বাড়ি";
+  if(gpsKm !== null) return "আপনার বাড়ি";
   var a = areaById(selectedAreaId);
   if(!a || !a.name) return "আপনার বাড়ি";
   var name = toEnDigits(String(a.name))
@@ -3740,18 +3609,11 @@ function renderAreaList(){
       (areaSub(a) ? '<span class="a-union">' + esc(areaSub(a)) + '</span>' : '') + '</span>' +
       '<span class="a-km">' + taka(charge) + '<small>আনুমানিক ' + bnKm(a.km) + ' কিমি</small></span></button>';
   });
-  if(!q || "অন্যান্য এলাকা".indexOf(q) !== -1){
-    shown++;
-    html += '<button type="button" class="area-opt' + (selectedAreaId === "__other" ? " selected" : "") +
-      '" data-area-pick="__other" role="option" aria-selected="' + (selectedAreaId === "__other") + '">' +
-      '<span class="a-main"><span class="a-name">অন্যান্য এলাকা (ঠিকানা লিখুন)</span>' +
-      '<span class="a-union">তালিকায় গ্রাম না থাকলে</span></span></button>';
-  }
   list.innerHTML = shown ? html
-    : '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো গ্রাম পাওয়া যায়নি। বানান মিলিয়ে দেখুন, অথবা “অন্যান্য এলাকা” বেছে ঠিকানা লিখুন।</div>';
+    : '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো জায়গা পাওয়া যায়নি। বানান মিলিয়ে দেখুন, অথবা GPS লোকেশন দিন।</div>';
 }
 function renderAreaOptions(){
-  if(selectedAreaId && selectedAreaId !== "__other" && !areaById(selectedAreaId)) selectedAreaId = "";
+  if(selectedAreaId && !areaById(selectedAreaId)) selectedAreaId = "";
   syncAreaInput();
   renderAreaList();
   updateAreaInfo();
@@ -3760,9 +3622,6 @@ function updateAreaInfo(){
   var info = $("areaInfo"), di = deliveryInfo();
   if(di.type === "none"){
     info.className = "area-info"; info.innerHTML = "";
-  } else if(di.type === "other"){
-    info.className = "area-info show";
-    info.innerHTML = 'এই এলাকার ডেলিভারি চার্জ <b>অর্ডার কনফার্মের সময় জানানো হবে</b>। ঠিকানাটা বিস্তারিত লিখুন।';
   } else if(di.override){
     info.className = "area-info show";
     info.innerHTML = '📍 <b>' + esc(di.label) + '</b>, আনুমানিক দূরত্ব <b>' + bnKm(di.km) + ' কিমি</b>, ডেলিভারি চার্জ <b>' + taka(di.charge) + '</b>';
@@ -3828,7 +3687,7 @@ $("gpsBtn").addEventListener("click", function(){
     status.className = "gps-status show" + (isErr ? " err" : "");
   }
   if(!navigator.geolocation){
-    showStatus("এই ব্রাউজারে GPS পাওয়া যাচ্ছে না। উপরের তালিকা থেকে এলাকা বাছুন।", true);
+    showStatus("এই ব্রাউজারে GPS পাওয়া যাচ্ছে না। উপরের তালিকা থেকে জায়গা বাছুন।", true);
     return;
   }
   btn.disabled = true;
@@ -3844,7 +3703,7 @@ $("gpsBtn").addEventListener("click", function(){
       $("areaList").classList.remove("open");
       if(km > 10){
         /* 10 কিলোমিটারের বাইরে হলে এই GPS লোকেশন দিয়ে অর্ডার হবে না।
-           গ্রামের তালিকা থেকে বেছে নেওয়ার সুযোগ আগের মতোই থাকে। */
+           জায়গার তালিকা থেকে বেছে নেওয়ার সুযোগ আগের মতোই থাকে। */
         gpsKm = null;
         showStatus("দুঃখিত, এই লোকেশনে ডেলিভারি দেওয়া সম্ভব নয়। রেস্টুরেন্ট থেকে দূরত্ব " + bnKm(km) + " কিমি, সর্বোচ্চ 10 কিমি পর্যন্ত ডেলিভারি দেওয়া হয়।", true);
         updateAreaInfo();
@@ -3870,14 +3729,14 @@ $("gpsBtn").addEventListener("click", function(){
     });
   }, function(){
     btn.disabled = false;
-    showStatus("অবস্থান পাওয়া যায়নি। GPS অনুমতি দেওয়া হয়নি বা সিগন্যাল দুর্বল। উপরের তালিকা থেকে এলাকা বাছুন।", true);
+    showStatus("অবস্থান পাওয়া যায়নি। GPS অনুমতি দেওয়া হয়নি বা সিগন্যাল দুর্বল। উপরের তালিকা থেকে জায়গা বাছুন।", true);
   }, { timeout: 12000, maximumAge: 60000 });
 });
 
 
 
 /* ================= নাম ঠিকানা সেভ =================
-   অর্ডার সফল হলে নাম, মোবাইল, গ্রাম, বাসার ঠিকানা ও নোট এই ফোনেই
+   অর্ডার সফল হলে নাম, মোবাইল, জায়গা, বাসার ঠিকানা ও নোট এই ফোনেই
    সেভ থাকে। পরের বার কার্ট খুললেই ঘরগুলো ভরা থাকে, ডেলিভারি
    চার্জও হিসাব হয়ে থাকে। বদলে অর্ডার করলে নতুনটাই সেভ হয়।
    GPS অবস্থান সেভ হয় না। */
@@ -3899,7 +3758,7 @@ function restoreCustomer(){
   if(saved.address) $("inAddr").value = String(saved.address);
   if(saved.note) $("inNote").value = String(saved.note);
   var areaId = String(saved.areaId || "");
-  if(areaId === "__other" || (areaId && areaById(areaId))){
+  if(areaId && areaById(areaId)){
     selectedAreaId = areaId;
     gpsKm = null;
     pendingSavedAreaId = "";
@@ -3912,8 +3771,6 @@ function restoreCustomer(){
 function applyPendingSavedArea(){
   if(!pendingSavedAreaId || selectedAreaId) return;
   var id = pendingSavedAreaId;
-  var m = /^v(\d+)$/.exec(id);
-  if(m) id = "village-" + ("00" + m[1]).slice(-3);
   if(areaById(id)){
     selectedAreaId = id;
     gpsKm = null;
@@ -4568,8 +4425,8 @@ $("orderBtn").addEventListener("click", function(){
     var item = itemById(id);
     return { name:item.name, qty:cart[id], category:catById(item.cat).title };
   });
-  var orderMessageArea = (di.type === "other" || di.type === "gps") ? addr : successAreaName;
-  var orderGrandTotal = Math.max(0, sub - discount + (di.type === "other" ? 0 : di.charge));
+  var orderMessageArea = (di.type === "gps") ? addr : successAreaName;
+  var orderGrandTotal = Math.max(0, sub - discount + di.charge);
   var couponCode = couponCodeForOrder();
   var lines = [];
   lines.push("আসসালামু আলাইকুম! পাঁচফোড়ন থেকে অর্ডার করতে চাই।");
@@ -4584,16 +4441,10 @@ $("orderBtn").addEventListener("click", function(){
   if(orderNumber != null) lines.push("🧾 অর্ডার নম্বর: " + bn(orderNumber));
   if(discount > 0) lines.push("🎟️ কুপন ছাড়: " + taka(discount));
   else if(couponCode) lines.push("🎟️ কুপন কোড: " + couponCode);
-  if(di.type === "other"){
-    lines.push("🛵 হোম ডেলিভারি, এলাকা: অন্যান্য এলাকা");
-    lines.push("🚚 ডেলিভারি চার্জ: অর্ডার কনফার্মের সময় জানাবেন");
-    lines.push("💰 সর্বমোট (চার্জ ছাড়া): " + taka(Math.max(0, sub - discount)));
-  } else {
-    lines.push("🛵 হোম ডেলিভারি, " + di.label);
-    lines.push("📏 আনুমানিক দূরত্ব: " + bnKm(di.km) + " কিমি");
-    lines.push("🚚 ডেলিভারি চার্জ: " + taka(di.charge));
-    lines.push("💰 সর্বমোট: " + taka(Math.max(0, sub - discount + di.charge)));
-  }
+  lines.push("🛵 হোম ডেলিভারি, " + di.label);
+  lines.push("📏 আনুমানিক দূরত্ব: " + bnKm(di.km) + " কিমি");
+  lines.push("🚚 ডেলিভারি চার্জ: " + taka(di.charge));
+  lines.push("💰 সর্বমোট: " + taka(Math.max(0, sub - discount + di.charge)));
   lines.push("");
   lines.push("👤 নাম: " + name);
   lines.push("📱 মোবাইল: " + bn(phone));
@@ -4618,7 +4469,6 @@ $("orderBtn").addEventListener("click", function(){
     website: ""
   };
   if(di.type === "gps"){ payload.areaId = "gps"; payload.distanceKm = gpsKm; }
-  else if(di.type === "other"){ payload.areaId = "other"; }
   else { payload.areaId = selectedAreaId; }
 
   ordering = true;
@@ -4829,10 +4679,6 @@ function applyApiData(data){
       };
     });
     if(areas.length){
-      /* API আসার আগেই ফলব্যাক তালিকা থেকে গ্রাম বাছাই করা থাকলে (v63)
-         সেটা API-র id-তে (village-063) বদলে বাছাইটা ধরে রাখা হয় */
-      var m = /^v(\d+)$/.exec(selectedAreaId || "");
-      if(m) selectedAreaId = "village-" + ("00" + m[1]).slice(-3);
       S.areas = areas; changed = true;
     }
   }
