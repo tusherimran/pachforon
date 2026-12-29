@@ -1992,7 +1992,8 @@ var deliveryOpen = true;
 var deliveryStartLabel = "বিকেল 4টা থেকে";
 /* ডেলিভারি শুরুর আগে কার্টে যোগ করা যাবে। প্রথমবার যোগ করলেই
    গ্লাস ব্যানার পপআপে আসবে, ওকে চাপলে সরে যাবে আর এই ভিজিটে
-   আর আসবে না। অর্ডার পাঠানো ডেলিভারি সময়ের নিয়মেই থাকবে। */
+   আর আসবে না। সময়ের বাইরে অর্ডার অগ্রীম হিসেবে পাঠানো যাবে,
+   শুধু মোড off থাকলে অর্ডার বন্ধ থাকবে। */
 var closedPopupShown = false;
 function maybeShowClosedPopup(){
   if(deliveryOpen || closedPopupShown) return;
@@ -2045,6 +2046,9 @@ function currentDeliveryMode(){
   return (S && (S.deliveryMode === "on" || S.deliveryMode === "off")) ? S.deliveryMode : "auto";
 }
 function deliveryOffMode(){ return currentDeliveryMode() === "off"; }
+/* অর্ডার পাঠানো যাবে কি না: ডেলিভারি সময়ের ভেতরে স্বাভাবিক,
+   সময়ের বাইরে অগ্রীম অর্ডার, শুধু মোড off থাকলে বন্ধ। */
+function orderAllowed(){ return deliveryOpen || !deliveryOffMode(); }
 function syncHoursSeo(){
   var opening = formatHours(S.openingHours, "সকাল 11টা থেকে");
   var delivery = formatHours(S.deliveryHours);
@@ -3450,8 +3454,8 @@ function renderDrawer(){
     });
   }
   var btn = $("orderBtn");
-  btn.disabled = ids.length === 0 || !deliveryOpen;
-  if(!deliveryOpen) $("orderBtnText").textContent = deliveryOffMode() ? "আজ ডেলিভারি বন্ধ" : "হোম ডেলিভারি বন্ধ আছে";
+  btn.disabled = ids.length === 0 || !orderAllowed();
+  if(!orderAllowed()) $("orderBtnText").textContent = "আজ ডেলিভারি বন্ধ";
   else if(!ordering) $("orderBtnText").textContent = "অর্ডার করুন";
   maybePrefetchOrderNumber();
 }
@@ -4169,8 +4173,9 @@ $("successFbBtn").addEventListener("click", function(){
 
 $("orderBtn").addEventListener("click", function(){
   if(cartCount() === 0 || ordering) return;
-  if(!updateOpenState()){
-    toast(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি এখন বন্ধ আছে, " + formatHours(S.deliveryHours) + " অর্ডার করা যাবে");
+  updateOpenState();
+  if(!orderAllowed()){
+    toast("আজ হোম ডেলিভারি বন্ধ আছে");
     return;
   }
   if(minOrderShortfall() > 0){ showMinOrderPopup(); return; }
@@ -4215,9 +4220,8 @@ $("orderBtn").addEventListener("click", function(){
   function afterMenuCheck(){
     function stopOrder(message){
       ordering = false;
-      btn0.disabled = cartCount() === 0 || !deliveryOpen;
-      $("orderBtnText").textContent = deliveryOpen ? "অর্ডার করুন" :
-        (deliveryOffMode() ? "আজ ডেলিভারি বন্ধ" : "হোম ডেলিভারি বন্ধ আছে");
+      btn0.disabled = cartCount() === 0 || !orderAllowed();
+      $("orderBtnText").textContent = orderAllowed() ? "অর্ডার করুন" : "আজ ডেলিভারি বন্ধ";
       renderCartBar(false);
       renderDrawer();
       if(message) toast(message);
@@ -4237,9 +4241,9 @@ $("orderBtn").addEventListener("click", function(){
       stopOrder("কার্ট খালি হয়ে গেছে, আবার খাবার যোগ করুন।");
       return;
     }
-    if(!updateOpenState()){
-      stopOrder(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" :
-        "হোম ডেলিভারি এখন বন্ধ আছে, " + formatHours(S.deliveryHours) + " অর্ডার করা যাবে");
+    updateOpenState();
+    if(!orderAllowed()){
+      stopOrder("আজ হোম ডেলিভারি বন্ধ আছে");
       return;
     }
     if(minOrderShortfall() > 0){
@@ -4311,8 +4315,8 @@ $("orderBtn").addEventListener("click", function(){
 
   function finishOrder(){
     ordering = false;
-    $("orderBtnText").textContent = deliveryOpen ? "অর্ডার করুন" : (deliveryOffMode() ? "আজ ডেলিভারি বন্ধ" : "হোম ডেলিভারি বন্ধ আছে");
-    btn.disabled = cartCount() === 0 || !deliveryOpen;
+    $("orderBtnText").textContent = orderAllowed() ? "অর্ডার করুন" : "আজ ডেলিভারি বন্ধ";
+    btn.disabled = cartCount() === 0 || !orderAllowed();
   }
 
   var orderSentAt = Date.now();
