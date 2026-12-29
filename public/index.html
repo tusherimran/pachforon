@@ -271,29 +271,9 @@ input,select,textarea{font-family:inherit}
 .stepper.closed{border-color:#57504a}
 .stepper button:disabled{background:#3a352f;color:#8d8378;cursor:not-allowed}
 .stepper button:disabled:active{transform:none}
-.cartbar.closed .cartbar-inner{background:linear-gradient(180deg,#4a443d,#38332d);color:#e8e0d4}
-.cartbar.closed button{background:#2a2622;color:#cbbfab}
-/* হোম ডেলিভারি বন্ধ আর কার্ট খালি: মাঝখানে সাজানো কার্ড,
-   শুধু বাইক দোলে, উপরে Zzz ভেসে ওঠে */
+/* গ্লাস ব্যানার শুধু পপআপে, নিচে স্থায়ী ব্যানার নেই।
+   বাইক দোলে, উপরে Zzz ভেসে ওঠে */
 .closed-scene{display:none}
-.cartbar.closed-empty .cartbar-inner{
-  flex-direction:column;align-items:center;text-align:center;gap:2px;
-  background:linear-gradient(160deg,rgba(255,214,170,.20),rgba(255,255,255,.07) 42%,rgba(60,44,30,.34));
-  -webkit-backdrop-filter:blur(18px) saturate(150%);
-  backdrop-filter:blur(18px) saturate(150%);
-  border:1px solid rgba(255,225,190,.55);color:#fff;
-  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.10);
-  text-shadow:0 1px 10px rgba(0,0,0,.55);
-  padding:14px 16px 16px;border-radius:18px;
-}
-.cartbar.closed-empty button{display:none}
-.cartbar.closed-empty .meta{flex:none;width:100%}
-.cartbar.closed-empty .meta .t1{font-size:19px;font-weight:800;line-height:1.35}
-.cartbar.closed-empty .meta .t2{font-size:13px;color:#ffe3c2;opacity:1;margin-top:6px}
-.cartbar.closed-empty .closed-scene{
-  display:flex;position:relative;height:86px;width:100%;
-  align-items:flex-end;justify-content:center;
-}
 .closed-bike{font-size:60px;line-height:1;animation:closedBikeBob 2.2s ease-in-out infinite;will-change:transform}
 @keyframes closedBikeBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
 .closed-zzz{position:absolute;top:0;left:54%;font-weight:800;color:#ffb26b;line-height:1}
@@ -301,7 +281,6 @@ input,select,textarea{font-family:inherit}
 .closed-zzz span:nth-child(2){animation-delay:.85s;font-size:21px}
 .closed-zzz span:nth-child(3){animation-delay:1.7s;font-size:28px}
 @keyframes closedZFloat{0%{opacity:0;transform:translateY(8px) scale(.65)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.2)}}
-body.cartbar-closed-empty{padding-bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
 /* ---------- ডেলিভারি শুরুর আগে কার্টে যোগ করলে গ্লাস পপআপ ---------- */
 .closed-popup{
@@ -1256,7 +1235,6 @@ function localImageUrl(url){
 
 <div class="cartbar" id="cartbar">
   <div class="cartbar-inner">
-    <div class="closed-scene" aria-hidden="true"><span class="closed-bike">🛵</span><div class="closed-zzz"><span>z</span><span>z</span><span>Z</span></div></div>
     <div class="meta">
       <div class="t1" id="cartbarTotal">৳0</div>
       <div class="t2" id="cartbarCount">0টি আইটেম কার্টে আছে</div>
@@ -1268,8 +1246,8 @@ function localImageUrl(url){
 <div class="closed-popup" id="closedPopup" role="alertdialog" aria-modal="true" aria-labelledby="closedPopupTitle">
   <div class="closed-popup-card">
     <div class="closed-scene" aria-hidden="true"><span class="closed-bike">🛵</span><div class="closed-zzz"><span>z</span><span>z</span><span>Z</span></div></div>
-    <p class="closed-popup-title" id="closedPopupTitle">হোম ডেলিভারি বিকেল 4টা থেকে শুরু হবে</p>
-    <p class="closed-popup-sub" id="closedPopupSub">রেস্টুরেন্ট সকাল 11টা থেকে খোলা</p>
+    <p class="closed-popup-title" id="closedPopupTitle">হোম ডেলিভারি বিকেল 4টা থেকে রাত 9টা পর্যন্ত</p>
+    <p class="closed-popup-sub" id="closedPopupSub">আপনার অর্ডারটি অগ্রীম কনফার্ম করে রাখা হবে</p>
     <button type="button" class="closed-popup-ok" id="closedPopupOk">ওকে</button>
   </div>
 </div>
@@ -2020,15 +1998,10 @@ function maybeShowClosedPopup(){
   if(deliveryOpen || closedPopupShown) return;
   closedPopupShown = true;
   var title = $("closedPopupTitle"), sub = $("closedPopupSub");
-  if(deliveryOffMode()){
-    title.textContent = "আজ হোম ডেলিভারি বন্ধ";
-  } else if(deliveryStartLabel.indexOf("আগামীকাল ") === 0){
-    title.innerHTML = "হোম ডেলিভারি আগামীকাল<br>" +
-      esc(deliveryStartLabel.slice("আগামীকাল ".length)) + " শুরু হবে";
-  } else {
-    title.innerHTML = "হোম ডেলিভারি<br>" + esc(deliveryStartLabel) + " শুরু হবে";
-  }
-  sub.textContent = "রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা";
+  var hours = parseOpeningHours(S.deliveryHours);
+  title.textContent = "হোম ডেলিভারি " + hourStartLabel(hours.start) +
+    " থেকে " + hourStartLabel(hours.end) + " পর্যন্ত";
+  sub.textContent = "আপনার অর্ডারটি অগ্রীম কনফার্ম করে রাখা হবে";
   $("closedPopup").classList.add("open");
   if(typeof syncScrollLock === "function") syncScrollLock();
 }
@@ -3024,38 +2997,20 @@ function renderCartBar(pulse){
   var c = cartCount(), bar = $("cartbar");
   var badge = $("cartBadge");
   if(badge){ badge.textContent = bn(c); badge.classList.toggle("show", c > 0); }
-  bar.classList.toggle("closed", !deliveryOpen);
-  bar.classList.toggle("closed-empty", !deliveryOpen && c === 0);
-  document.body.classList.toggle("cartbar-closed-empty", !deliveryOpen && c === 0);
-  if(!deliveryOpen && c === 0){
-    if(deliveryOffMode()){
-      $("cartbarTotal").innerHTML = "আজ হোম ডেলিভারি বন্ধ";
-    } else if(deliveryStartLabel.indexOf("আগামীকাল ") === 0){
-      $("cartbarTotal").innerHTML = "হোম ডেলিভারি আগামীকাল<br>" +
-        esc(deliveryStartLabel.slice("আগামীকাল ".length)) + " শুরু হবে";
-    } else {
-      $("cartbarTotal").innerHTML = "হোম ডেলিভারি<br>" + esc(deliveryStartLabel) + " শুরু হবে";
-    }
-    $("cartbarCount").textContent = "রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা";
-    $("openCart").textContent = deliveryStartLabel;
-    $("openCart").disabled = true;
-  } else {
-    $("cartbarTotal").textContent = "মোট " + taka(Math.max(0, cartTotal() - couponDiscount(cartTotal())));
-    $("cartbarCount").textContent = deliveryOpen
-      ? bn(c) + "টি আইটেম কার্টে আছে"
-      : (deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে");
-    $("openCart").textContent = "অর্ডার করুন →";
-    $("openCart").disabled = false;
-  }
-  bar.classList.toggle("show", c > 0 || !deliveryOpen);
-  document.body.classList.toggle("cartbar-open", c > 0 || !deliveryOpen);
+  /* নিচে স্থায়ী গ্লাস ব্যানার নেই। কার্ট খালি থাকলে বারই আসবে না,
+     ডেলিভারি বন্ধ থাকলে শুধু কার্টে যোগ করার সময় পপআপ আসবে। */
+  $("cartbarTotal").textContent = "মোট " + taka(Math.max(0, cartTotal() - couponDiscount(cartTotal())));
+  $("cartbarCount").textContent = bn(c) + "টি আইটেম কার্টে আছে";
+  $("openCart").textContent = "অর্ডার করুন →";
+  $("openCart").disabled = false;
+  bar.classList.toggle("show", c > 0);
+  document.body.classList.toggle("cartbar-open", c > 0);
   if(pulse && c > 0){
     bar.classList.remove("pulse"); void bar.offsetWidth; bar.classList.add("pulse");
     var heroCart = $("heroCartBtn");
     if(heroCart){ heroCart.classList.remove("bounce"); void heroCart.offsetWidth; heroCart.classList.add("bounce"); }
   }
 }
-
 /* ================= সার্চ ও চিপ ================= */
 var searchInput = $("search"), clearBtn = $("clearSearch"), noResult = $("noResult");
 var searchSuggestions = $("searchSuggestions"), activeSuggestion = -1, currentSuggestions = [];
