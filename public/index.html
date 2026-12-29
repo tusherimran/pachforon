@@ -2544,7 +2544,7 @@ var mode = "delivery";    /* শুধু হোম ডেলিভারি */
 var selectedAreaId = "";
 
 /* ================= কুপন ও অর্ডার নম্বর ================= */
-var coupon = { code:"", status:"none", discount:0, type:"", value:0 };
+var coupon = { code:"", status:"none", discount:0, type:"", value:0, freeDelivery:false };
 var couponReq = 0, couponTimer = null;
 var lastOrderNumber = null;
 function couponDiscount(sub){
@@ -2558,13 +2558,18 @@ function couponDiscount(sub){
   if(!isFinite(d) || d <= 0) return 0;
   return Math.max(0, Math.min(Math.round(d), sub));
 }
+function couponFreeDelivery(){
+  return coupon.status === "valid" &&
+    (coupon.freeDelivery === true ||
+     String(coupon.type || "").toLowerCase() === "freedelivery");
+}
 function setCouponMsg(text, kind){
   var m = $("couponMsg"); if(!m) return;
   m.textContent = text || "";
   m.className = "coupon-msg" + (text ? " show " + (kind || "info") : "");
 }
 function resetCoupon(clearInput){
-  coupon = { code:"", status:"none", discount:0, type:"", value:0 };
+  coupon = { code:"", status:"none", discount:0, type:"", value:0, freeDelivery:false };
   couponReq++;
   if(clearInput && $("couponInput")) $("couponInput").value = "";
   setCouponMsg("", "");
@@ -2594,9 +2599,9 @@ function applyCoupon(silent){
   }
   function unreachable(){
     if(finish() || req !== couponReq) return;
-    coupon.status = "unreachable"; coupon.discount = 0;
+    coupon.status = "unreachable"; coupon.discount = 0; coupon.freeDelivery = false;
     setCouponMsg("এখন কুপন যাচাই করা যাচ্ছে না। অর্ডারের সঙ্গে কোডটি পাঠানো হবে, সঠিক কোড হলে ছাড় বাদ যাবে।", "info");
-    renderDrawer(); renderCartBar(false);
+    renderDrawer(); renderCartBar(false); renderAreaList();
   }
   window[cbName] = function(data){
     if(finish() || req !== couponReq) return;
@@ -2605,12 +2610,16 @@ function applyCoupon(silent){
       coupon.discount = isFinite(data.discount) ? +data.discount : 0;
       coupon.type = data.type || "";
       coupon.value = isFinite(data.value) ? +data.value : 0;
-      setCouponMsg("কুপন চালু হয়েছে", "ok");
+      coupon.freeDelivery = data.freeDelivery === true ||
+        String(coupon.type).toLowerCase() === "freedelivery";
+      setCouponMsg(couponFreeDelivery()
+        ? "কুপন চালু হয়েছে, ডেলিভারি চার্জ ফ্রি"
+        : "কুপন চালু হয়েছে", "ok");
     } else {
-      coupon.status = "invalid"; coupon.discount = 0; coupon.type = ""; coupon.value = 0;
+      coupon.status = "invalid"; coupon.discount = 0; coupon.type = ""; coupon.value = 0; coupon.freeDelivery = false;
       setCouponMsg("এই কুপন কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়ে গেছে। ছাড় ছাড়াই অর্ডার করা যাবে।", "bad");
     }
-    renderDrawer(); renderCartBar(false);
+    renderDrawer(); renderCartBar(false); renderAreaList();
   };
   script.onerror = unreachable;
   script.src = API_URL + "?action=coupon_check&code=" + encodeURIComponent(code) +
@@ -2762,7 +2771,7 @@ $("couponInput").addEventListener("keydown", function(e){
 $("couponInput").addEventListener("input", function(){
   var typed = this.value.trim().toUpperCase();
   if(coupon.status !== "none" && typed !== coupon.code){
-    coupon = { code:"", status:"none", discount:0, type:"", value:0 };
+    coupon = { code:"", status:"none", discount:0, type:"", value:0, freeDelivery:false };
     couponReq++;
     setCouponMsg("", "");
     renderDrawer(); renderCartBar(false);
@@ -2813,9 +2822,11 @@ function cartTotal(){ var t=0; for(var k in cart){ var it=itemById(k); if(it) t+
    দূরত্বের হিসাব নেই। */
 function deliveryInfo(){
   var a = areaById(selectedAreaId);
-  if(!a) return { type:"none", charge:null, label:"" };
+  if(!a) return { type:"none", charge:null, label:"", freeDelivery:false };
   var charge = (a.override !== null && isFinite(a.override)) ? +a.override : 0;
-  return { type:"area", charge:charge, label:"এলাকা: " + areaLabel(a), override:(a.override !== null) };
+  var free = couponFreeDelivery();
+  return { type:"area", charge: free ? 0 : charge, label:"এলাকা: " + areaLabel(a),
+    override:(a.override !== null), freeDelivery:free, normalCharge:charge };
 }
 
 /* ================= মেনু রেন্ডার ================= */
@@ -3432,14 +3443,17 @@ function renderDrawer(){
     var discount = couponDiscount(sub);
     var deliveryRow, grand;
     if(di.charge !== null){
-      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>' + taka(di.charge) + '</span></div>';
+      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>' +
+        (di.freeDelivery ? 'ফ্রি · ' + taka(0) : taka(di.charge)) + '</span></div>';
       grand = sub - discount + di.charge;
     } else {
       deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>জায়গা বাছলেই হিসাব হবে</span></div>';
       grand = sub - discount;
     }
     var discountRow = discount > 0
-      ? '<div class="row discount"><span>কুপন ছাড়</span><span>' + taka(discount) + '</span></div>' : '';
+      ? '<div class="row discount"><span>কুপন ছাড়</span><span>' + taka(discount) + '</span></div>'
+      : (couponFreeDelivery()
+        ? '<div class="row discount"><span>কুপন</span><span>ফ্রি ডেলিভারি</span></div>' : '');
     sum.innerHTML =
       '<div class="totals">' +
         '<div class="row"><span>খাবারের মোট (' + bn(cartCount()) + 'টি আইটেম)</span><span>' + taka(sub) + '</span></div>' +
@@ -3523,7 +3537,8 @@ function renderAreaList(){
     html += '<button type="button" class="area-opt' + (a.id === selectedAreaId ? " selected" : "") +
       '" data-area-pick="' + esc(a.id) + '" role="option" aria-selected="' + (a.id === selectedAreaId) + '">' +
       '<span class="a-main"><span class="a-name">' + esc(a.name) + '</span></span>' +
-      '<span class="a-km">' + taka(charge) + '<small>ডেলিভারি চার্জ</small></span></button>';
+      '<span class="a-km">' + (couponFreeDelivery() ? 'ফ্রি · ' + taka(0) : taka(charge)) +
+      '<small>ডেলিভারি চার্জ</small></span></button>';
   });
   list.innerHTML = shown ? html
     : (S.areas.length
@@ -4280,8 +4295,9 @@ $("orderBtn").addEventListener("click", function(){
   if(orderNumber != null) lines.push("🧾 অর্ডার নম্বর: " + bn(orderNumber));
   if(discount > 0) lines.push("🎟️ কুপন ছাড়: " + taka(discount));
   else if(couponCode) lines.push("🎟️ কুপন কোড: " + couponCode);
+  if(di.freeDelivery) lines.push("🎟️ কুপনে ফ্রি ডেলিভারি: " + couponCode);
   lines.push("🛵 হোম ডেলিভারি, " + di.label);
-  lines.push("🚚 ডেলিভারি চার্জ: " + taka(di.charge));
+  lines.push("🚚 ডেলিভারি চার্জ: " + (di.freeDelivery ? "ফ্রি · " + taka(0) : taka(di.charge)));
   lines.push("💰 সর্বমোট: " + taka(Math.max(0, sub - discount + di.charge)));
   lines.push("");
   lines.push("👤 নাম: " + name);

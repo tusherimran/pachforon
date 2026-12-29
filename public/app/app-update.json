@@ -1,6 +1,6 @@
 {
-  "versionCode": 36,
-  "versionName": "3.15",
+  "versionCode": 37,
+  "versionName": "3.16",
   "apkUrl": "https://raw.githubusercontent.com/tusherimran/pachforon/main/app/PachforonAdmin.apk",
-  "notes": "অগ্রীম অর্ডার চালু হয়েছে। ডেলিভারি সময়ের বাইরে আসা অর্ডারে অগ্রীম অর্ডার ব্যাজ দেখাবে, নোটিফিকেশনেও অগ্রীম লেখা থাকবে।"
+  "notes": "কুপনে ফ্রি ডেলিভারি অপশন এসেছে। ডেলিভারি এলাকার সেকশন এখন গুটানো থাকে, অ্যারোতে চাপ দিলে সব জায়গা দেখা যাবে।"
 }
