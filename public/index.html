@@ -840,40 +840,47 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .sending-overlay.open .sending-dots span:nth-child(3){animation-delay:.36s}
 @keyframes sendingDot{0%,100%{opacity:.3;transform:translateY(0)}45%{opacity:1;transform:translateY(-6px)}}
 
-/* ---------- Minimum order amount popup ---------- */
+/* ---------- মিনিমাম অর্ডার পপআপ: গ্লাস পপআপের সেইম স্টাইল ---------- */
 .minorder-overlay{
   position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;
-  padding:22px;background:rgba(8,6,4,.72);overscroll-behavior:none;
+  padding:22px;background:rgba(8,6,4,.55);overscroll-behavior:none;
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
 .minorder-overlay.open{display:flex}
 .minorder-card{
-  position:relative;width:min(360px,100%);text-align:center;padding:30px 24px 24px;border-radius:26px;
-  background:radial-gradient(ellipse 90% 62% at 50% 30%,rgba(255,106,0,.20),rgba(255,106,0,0) 70%),linear-gradient(180deg,#211a13,#17120e);
-  border:1px solid rgba(255,255,255,.13);
-  box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;width:min(360px,100%);text-align:center;padding:22px 18px 18px;border-radius:22px;color:#fff;
+  background:linear-gradient(160deg,rgba(255,214,170,.22),rgba(255,255,255,.08) 42%,rgba(60,44,30,.38));
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(255,225,190,.55);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.10);
+  text-shadow:0 1px 10px rgba(0,0,0,.55);
 }
 .minorder-overlay.open .minorder-card{animation:sendingIn .32s cubic-bezier(.2,1.3,.4,1) both}
 .minorder-icon{
-  width:76px;height:76px;margin:0 auto 16px;border-radius:50%;
+  width:76px;height:76px;margin:0 auto 14px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;color:var(--orange);
-  background:rgba(255,106,0,.14);border:1px solid rgba(255,138,0,.45);
-  box-shadow:0 0 34px rgba(255,106,0,.28);
+  background:linear-gradient(160deg,rgba(255,214,170,.20),rgba(255,255,255,.06) 55%,rgba(255,106,0,.12));
+  border:1px solid rgba(255,225,190,.55);
+  box-shadow:0 0 34px rgba(255,106,0,.28),inset 0 1px 0 rgba(255,255,255,.40);
 }
 .minorder-icon svg{width:38px;height:38px}
-.minorder-title{margin:0;color:#fff;font-size:clamp(21px,5.8vw,25px);font-weight:700;line-height:1.4}
-.minorder-sub{margin:10px 0 0;color:#cfc4b4;font-size:16px;line-height:1.55}
+.minorder-title{margin:4px 0 0;color:#fff;font-size:20px;font-weight:800;line-height:1.4}
+.minorder-sub{margin:6px 0 0;color:#ffe3c2;font-size:15px;line-height:1.55}
 .minorder-sub b{color:var(--orange)}
 .minorder-btn{
-  width:100%;min-height:56px;margin-top:22px;border:0;border-radius:999px;cursor:pointer;
+  width:100%;min-height:54px;margin-top:16px;border:0;border-radius:999px;cursor:pointer;
   background:linear-gradient(180deg,#ff8a00,#f96d00);color:#241300;
   font:inherit;font-size:17px;font-weight:700;
   box-shadow:0 12px 30px rgba(255,106,0,.30);
 }
 .minorder-btn:active{transform:scale(.985)}
 .minorder-close{
-  position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;
-  background:rgba(255,255,255,.07);color:#e8ddcb;font-size:19px;cursor:pointer;
+  position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(160deg,rgba(255,214,170,.20),rgba(255,255,255,.06));
+  border:1px solid rgba(255,225,190,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  color:#fff;font-size:19px;cursor:pointer;
 }
 
 /* ---------- Order success page (straight running road, kick start) ---------- */
