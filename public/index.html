@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="পাঁচফোড়ন বরুড়া | Pachforon Barura Restaurant অনলাইন অর্ডার">
 <meta name="twitter:description" content="পাঁচফোড়ন বরুড়া রেস্টুরেন্ট, বরুড়া সরকারি কলেজ গেইট, কুমিল্লা। Pachforon Barura restaurant এ অনলাইনে খাবার অর্ডার করুন। রেস্টুরেন্ট সকাল 11টা থেকে খোলা, হোম ডেলিভারি বিকেল 4টা থেকে রাত 9টা। ফোন 01869215553।">
 <meta name="twitter:image" content="https://pachforon.web.app/assets/hero-v1.webp">
-<script type="application/ld+json">
+<script type="application/ld+json" id="restaurantSchema">
 {
   "@context": "https://schema.org",
   "@type": "Restaurant",
@@ -1723,7 +1723,7 @@ var DEFAULT_ITEMS = [
 var DEFAULT_AREAS = [];
 
 /* ভেতরে বসানো মেনু: লাইভ ক্রম অনুযায়ী সাজানো */
-var EMBEDDED_SETTINGS = {"whatsapp":"8801869215553","ratePerKm":5,"minCharge":0,"minOrderAmount":200,"logo":"https://drive.google.com/thumbnail?id=1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6&sz=w640","openingHours":"সকাল 11টা থেকে","deliveryHours":"বিকেল ৪টা থেকে রাত ৯টা","deliveryMode":"on"};
+var EMBEDDED_SETTINGS = {"whatsapp":"8801869215553","ratePerKm":5,"minCharge":0,"minOrderAmount":200,"logo":"https://drive.google.com/thumbnail?id=1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6&sz=w640","openingHours":"সকাল 11টা থেকে","deliveryHours":"বিকেল 4টা থেকে রাত 9টা","deliveryMode":"on"};
 
 /* বর্তমান জনপ্রিয় তালিকার স্ন্যাপশট: প্রথমবারের ভিজিটরও পেজ খুললেই কার্ড দেখবে,
    সার্ভারের ধীর উত্তরের জন্য স্কেলেটনে আটকে থাকবে না। ফোনে সেভ করা
@@ -1951,12 +1951,12 @@ function parseOpeningHours(t){
     ["বিকাল", 12], ["সন্ধ্যা", 12], ["রাত", 12]
   ];
   var found = [];
-  var re = /(ভোর|সকাল|দুপুর|বিকেল|বিকাল|সন্ধ্যা|রাত)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(টা|am|pm|AM|PM)?/g;
+  var re = /(ভোর|সকাল|দুপুর|বিকেল|বিকাল|সন্ধ্যা|রাত)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(টা|am|pm|AM|PM)?(?:\s*(\d{1,2})\s*মিনিট)?/g;
   var m;
   while((m = re.exec(v)) !== null && found.length < 2){
-    var hour = parseInt(m[2], 10), min = m[3] ? parseInt(m[3], 10) : 0;
+    var hour = parseInt(m[2], 10), min = m[3] ? parseInt(m[3], 10) : (m[5] ? parseInt(m[5], 10) : 0);
     if(hour > 24 || min > 59) continue;
-    if(!m[1] && !m[3] && !m[4]) continue; /* শুধু সংখ্যা হলে সময় নয় */
+    if(!m[1] && !m[3] && !m[4] && !m[5]) continue; /* শুধু সংখ্যা হলে সময় নয় */
     var add = null;
     if(m[4] && /pm/i.test(m[4])) add = 12;
     else if(m[4] && /am/i.test(m[4])) add = 0;
@@ -2004,7 +2004,7 @@ function hourLabel(totalMin){
   else if(h < 17){ period = "বিকেল"; h12 = h - 12; }
   else if(h < 20){ period = "সন্ধ্যা"; h12 = h - 12; }
   else { period = "রাত"; h12 = h - 12; }
-  return period + " " + bn(h12) + "টা" + (min ? " " + bn(min) + " মিনিট" : "") + "য়";
+  return period + " " + bn(h12) + "টা" + (min ? " " + bn(min) + " মিনিট" : "য়");
 }
 /* "বিকেল 4টা" রূপ, য় ছাড়া, যেমন "বিকেল 4টা থেকে শুরু হবে" */
 function hourStartLabel(totalMin){
@@ -2072,10 +2072,33 @@ function currentDeliveryMode(){
   return (S && (S.deliveryMode === "on" || S.deliveryMode === "off")) ? S.deliveryMode : "auto";
 }
 function deliveryOffMode(){ return currentDeliveryMode() === "off"; }
+function syncHoursSeo(){
+  var opening = formatHours(S.openingHours, "সকাল 11টা থেকে");
+  var delivery = formatHours(S.deliveryHours);
+  var phone = /^8801[3-9]\d{8}$/.test(S.whatsapp || "") ? phoneDisplay(S.whatsapp) : "01869215553";
+  var desc = "পাঁচফোড়ন বরুড়া রেস্টুরেন্ট, বরুড়া সরকারি কলেজ গেইট, কুমিল্লা। Pachforon Barura restaurant এ অনলাইনে খাবার অর্ডার করুন। রেস্টুরেন্ট "
+    + opening + " খোলা, হোম ডেলিভারি " + delivery + "। ফোন " + phone + "।";
+  document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+    .forEach(function(meta){ meta.setAttribute("content", desc); });
+  var schemaEl = $("restaurantSchema");
+  if(schemaEl){
+    try{
+      var schema = JSON.parse(schemaEl.textContent);
+      var parsed = parseOpeningHours(opening + " " + delivery);
+      var opens = parsed.start;
+      var hh = String(Math.floor(opens / 60) % 24).padStart(2, "0");
+      var mm = String(opens % 60).padStart(2, "0");
+      if(schema.openingHoursSpecification) schema.openingHoursSpecification.opens = hh + ":" + mm;
+      schema.telephone = "+880" + phone.slice(1);
+      schemaEl.textContent = JSON.stringify(schema);
+    }catch(e){}
+  }
+}
 function renderFootHours(){
   var el = $("footHours");
   if(!el) return;
   el.textContent = "🕐 রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা, হোম ডেলিভারি " + formatHours(S.deliveryHours) + (deliveryOffMode() ? ", আজ হোম ডেলিভারি বন্ধ" : "");
+  syncHoursSeo();
 }
 function updateOpenState(){
   var hours = parseOpeningHours(S.deliveryHours);
