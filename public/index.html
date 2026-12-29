@@ -312,6 +312,17 @@ input,select,textarea{font-family:inherit}
   box-shadow:0 12px 30px rgba(255,106,0,.30);
 }
 .closed-popup-ok:active{transform:scale(.985)}
+/* ওকে চাপার পর পপআপটা কিছুক্ষণ অদৃশ্য ঢাল হয়ে থাকে, যাতে ওই
+   ট্যাপের বাড়তি ক্লিক নিচের স্টেপারের মাইনাসে পড়ে কার্ট থেকে
+   খাবার সরিয়ে না দেয়। কার্ড ফেড হয়ে যায়, ঢাল ক্লিক আটকায়। */
+.closed-popup.closing{
+  display:flex;background:transparent;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.closed-popup.closing .closed-popup-card{
+  opacity:0;transform:scale(.97);pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
 
 /* ---------- শেষ অর্ডারের ব্যানার ---------- */
 .last-order-wrap{margin-top:0}
@@ -722,12 +733,22 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--red)}
 .field.invalid .err{display:block}
 .area-picker{position:relative}
-.area-picker input{padding-right:52px}
+.area-picker input{padding-right:92px}
 .area-clear{
-  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  position:absolute;right:40px;top:50%;transform:translateY(-50%);
   width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);
   font-size:19px;display:none;align-items:center;justify-content:center;
 }
+/* বক্সের ডানদিকে ডাউনওয়ার্ড মার্ক: বোঝা যায় ক্লিক করলেই
+   এরিয়া লিস্ট আসবে। লিস্ট খুললে মার্কটা উল্টে উপরের দিকে হবে। */
+.area-chevron{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;color:var(--orange);pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s ease;
+}
+.area-chevron svg{width:22px;height:22px;display:block}
+#fArea.area-open .area-chevron{transform:translateY(-50%) rotate(180deg)}
 .area-list{
   display:none;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;
   background:var(--bg2);max-height:272px;overflow-y:auto;overscroll-behavior:contain;
@@ -1263,13 +1284,14 @@ function localImageUrl(url){
     <p class="delivery-only">🛵 হোম ডেলিভারি</p>
     <form id="orderForm" novalidate>
       <div class="field" id="fArea">
-        <label for="areaSearch">ডেলিভারির জায়গা <span class="req">*</span></label>
+        <label for="areaSearch">ডেলিভারি এরিয়া <span class="req">*</span></label>
         <div class="area-picker">
-          <input id="areaSearch" type="text" placeholder="জায়গার নাম লিখুন" autocomplete="off" aria-label="জায়গার নাম লিখে খুঁজুন">
+          <input id="areaSearch" type="text" placeholder="ডেলিভারি এরিয়া সিলেক্ট করুন" autocomplete="off" aria-label="ডেলিভারি এরিয়া সিলেক্ট করুন অথবা নাম লিখে খুঁজুন" aria-haspopup="listbox" aria-controls="areaList" aria-expanded="false">
           <button type="button" class="area-clear" id="areaClear" aria-label="বাছাই মুছুন">✕</button>
+          <span class="area-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"></polyline></svg></span>
         </div>
-        <div class="area-list" id="areaList" role="listbox" aria-label="জায়গার তালিকা"></div>
-        <p class="err">অনুগ্রহ করে তালিকা থেকে আপনার জায়গা বাছুন।</p>
+        <div class="area-list" id="areaList" role="listbox" aria-label="ডেলিভারি এরিয়ার তালিকা"></div>
+        <p class="err">অনুগ্রহ করে তালিকা থেকে আপনার ডেলিভারি এরিয়া বাছুন।</p>
       </div>
       <div class="field" id="fName">
         <label for="inName">আপনার নাম <span class="req">*</span></label>
@@ -1996,20 +2018,38 @@ var deliveryStartLabel = "বিকেল 4টা থেকে";
    শুধু মোড off থাকলে অর্ডার বন্ধ থাকবে। */
 var closedPopupShown = false;
 var closedPopupClosedAt = 0;
-function maybeShowClosedPopup(){
+var closedPopupItemId = "";
+var closedPopupShieldTimer = null;
+function maybeShowClosedPopup(itemId){
   if(deliveryOpen || closedPopupShown) return;
   closedPopupShown = true;
+  closedPopupItemId = itemId || "";
   var title = $("closedPopupTitle"), sub = $("closedPopupSub");
   var hours = parseOpeningHours(S.deliveryHours);
   title.textContent = "হোম ডেলিভারি " + hourStartLabel(hours.start) +
     " থেকে " + hourStartLabel(hours.end) + " পর্যন্ত";
   sub.textContent = "আপনার অর্ডারটি অগ্রীম কনফার্ম করে রাখা হবে";
+  if(closedPopupShieldTimer){ clearTimeout(closedPopupShieldTimer); closedPopupShieldTimer = null; }
+  $("closedPopup").classList.remove("closing");
   $("closedPopup").classList.add("open");
+  /* পপআপ খোলা থাকলে জনপ্রিয় কার্ড নিজে নিজে সরবে না, নইলে
+     স্টেপার সরে এসে ওকে ট্যাপের নিচে পড়তে পারে */
+  try{ popPaused = true; }catch(e){}
   if(typeof syncScrollLock === "function") syncScrollLock();
 }
 function hideClosedPopup(){
-  if($("closedPopup").classList.contains("open")) closedPopupClosedAt = Date.now();
-  $("closedPopup").classList.remove("open");
+  var popup = $("closedPopup");
+  if(!popup.classList.contains("open")) return;
+  closedPopupClosedAt = Date.now();
+  popup.classList.remove("open");
+  /* অদৃশ্য ঢাল: ওকে ট্যাপের বাড়তি ক্লিক নিচের বাটনে পড়বে না */
+  popup.classList.add("closing");
+  if(closedPopupShieldTimer) clearTimeout(closedPopupShieldTimer);
+  closedPopupShieldTimer = setTimeout(function(){
+    closedPopupShieldTimer = null;
+    popup.classList.remove("closing");
+    try{ popPaused = false; }catch(e){}
+  }, 650);
   if(typeof syncScrollLock === "function") syncScrollLock();
 }
 /* deliverySettingsKnown: ফোনে সেভ করা সেটিংস থাকলে বা API থেকে
@@ -3012,10 +3052,11 @@ function renderAction(id){
 }
 
 function setQty(id, qty, pulse){
-  /* পপআপের ওকে চাপার ঠিক পরের মুহূর্তে কোনো বাড়তি ক্লিক
-     নিচের স্টেপারের মাইনাসে পড়লেও কার্ট থেকে খাবার যাবে না।
-     ইচ্ছে করে কমাতে চাইলে একটু পর আবার চাপলেই হবে। */
-  if(qty < (cart[id] || 0) && Date.now() - closedPopupClosedAt < 500) return;
+  /* পপআপের ওকে চাপার পরের বাড়তি ক্লিক স্টেপারের মাইনাসে
+     পড়লেও ওই খাবার কার্ট থেকে যাবে না। ঢালের পাশাপাশি এই
+     গার্ডও থাকে। ইচ্ছে করে কমাতে চাইলে একটু পর আবার চাপলেই হবে। */
+  if(qty < (cart[id] || 0) && id === closedPopupItemId &&
+     Date.now() - closedPopupClosedAt < 1500) return;
   if(qty <= 0) delete cart[id]; else cart[id] = Math.min(qty, 99);
   /* প্রথম খাবার কার্টে উঠলেই অর্ডার নম্বর আগেভাগে নেওয়া শুরু */
   if(qty > 0 && typeof maybePrefetchOrderNumber === "function") maybePrefetchOrderNumber();
@@ -3030,9 +3071,9 @@ document.addEventListener("click", function(e){
   var t = e.target.closest("[data-add],[data-pop-add],[data-inc],[data-dec]");
   if(!t) return;
   e.stopPropagation();
-  if(t.dataset.popAdd){ setQty(t.dataset.popAdd, (cart[t.dataset.popAdd]||0) + 1, true); maybeShowClosedPopup(); }
-  else if(t.dataset.add){ setQty(t.dataset.add, 1, true); maybeShowClosedPopup(); }
-  else if(t.dataset.inc){ setQty(t.dataset.inc, (cart[t.dataset.inc]||0) + 1, true); maybeShowClosedPopup(); }
+  if(t.dataset.popAdd){ setQty(t.dataset.popAdd, (cart[t.dataset.popAdd]||0) + 1, true); maybeShowClosedPopup(t.dataset.popAdd); }
+  else if(t.dataset.add){ setQty(t.dataset.add, 1, true); maybeShowClosedPopup(t.dataset.add); }
+  else if(t.dataset.inc){ setQty(t.dataset.inc, (cart[t.dataset.inc]||0) + 1, true); maybeShowClosedPopup(t.dataset.inc); }
   else if(t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]||0) - 1, false);
 });
 
@@ -3482,7 +3523,7 @@ function renderDrawer(){
         (di.freeDelivery ? 'ফ্রি · ' + taka(0) : taka(di.charge)) + '</span></div>';
       grand = sub - discount + di.charge;
     } else {
-      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>জায়গা বাছলেই হিসাব হবে</span></div>';
+      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>এরিয়া বাছলেই হিসাব হবে</span></div>';
       grand = sub - discount;
     }
     var discountRow = discount > 0
@@ -3517,7 +3558,7 @@ drawer.addEventListener("click", function(e){
   else if(t.dataset.remove) setQty(t.dataset.remove, 0, false);
 });
 
-/* ================= ডেলিভারির জায়গা ================= */
+/* ================= ডেলিভারি এরিয়া ================= */
 function selectedAreaLabel(){
   var a = areaById(selectedAreaId);
   return a ? areaLabel(a) : "";
@@ -3560,9 +3601,19 @@ function syncAreaInput(){
   if(label || document.activeElement !== input) input.value = label;
   $("areaClear").style.display = input.value ? "flex" : "none";
 }
-function renderAreaList(){
+function setAreaListOpen(open){
+  $("areaList").classList.toggle("open", !!open);
+  $("fArea").classList.toggle("area-open", !!open);
+  $("areaSearch").setAttribute("aria-expanded", open ? "true" : "false");
+}
+function openAreaList(showAll){
+  renderAreaList(showAll);
+  setAreaListOpen(true);
+}
+function renderAreaList(showAll){
   var input = $("areaSearch"), list = $("areaList");
-  var q = input.value.trim();
+  /* বক্সে ক্লিক করলে পুরো লিস্ট, টাইপ করলে লেখা অনুযায়ী সাজেশন */
+  var q = showAll ? "" : input.value.trim();
   if(q && q === selectedAreaLabel()) q = "";
   var html = "", shown = 0;
   sortedAreas().forEach(function(a){
@@ -3577,8 +3628,8 @@ function renderAreaList(){
   });
   list.innerHTML = shown ? html
     : (S.areas.length
-        ? '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো জায়গা পাওয়া যায়নি। বানান মিলিয়ে দেখুন।</div>'
-        : '<div class="area-none">জায়গার লিস্ট এখনো যোগ করা হয়নি।</div>');
+        ? '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো এরিয়া পাওয়া যায়নি। বানান মিলিয়ে দেখুন।</div>'
+        : '<div class="area-none">এরিয়ার লিস্ট এখনো যোগ করা হয়নি।</div>');
 }
 function renderAreaOptions(){
   if(selectedAreaId && !areaById(selectedAreaId)) selectedAreaId = "";
@@ -3592,25 +3643,30 @@ function updateAreaInfo(){
   renderDrawer();
 }
 $("areaSearch").addEventListener("focus", function(){
-  renderAreaList();
-  $("areaList").classList.add("open");
+  openAreaList(true);
+});
+/* বক্সের যেকোনো জায়গায় ক্লিক করলেই পুরো এরিয়া লিস্ট আসবে,
+   ডাউনওয়ার্ড মার্কের উপর ক্লিক করলেও। মুছুন বাটন আলাদা। */
+document.querySelector(".area-picker").addEventListener("click", function(e){
+  if(e.target.closest("#areaClear")) return;
+  openAreaList(true);
 });
 $("areaSearch").addEventListener("input", function(){
   if(selectedAreaId && this.value.trim() !== selectedAreaLabel()) selectedAreaId = "";
   $("areaClear").style.display = this.value ? "flex" : "none";
   renderAreaList();
-  $("areaList").classList.add("open");
+  setAreaListOpen(true);
   updateAreaInfo();
 });
 $("areaSearch").addEventListener("keydown", function(e){
-  if(e.key === "Escape") $("areaList").classList.remove("open");
+  if(e.key === "Escape") setAreaListOpen(false);
 });
 $("areaList").addEventListener("click", function(e){
   var btn = e.target.closest("[data-area-pick]");
   if(!btn) return;
   selectedAreaId = btn.dataset.areaPick;
   $("fArea").classList.remove("invalid");
-  $("areaList").classList.remove("open");
+  setAreaListOpen(false);
   syncAreaInput();
   renderAreaList();
   updateAreaInfo();
@@ -3619,13 +3675,12 @@ $("areaClear").addEventListener("click", function(){
   selectedAreaId = "";
   $("areaSearch").value = "";
   $("areaClear").style.display = "none";
-  renderAreaList();
-  $("areaList").classList.add("open");
+  openAreaList(true);
   $("areaSearch").focus({ preventScroll:true });
   updateAreaInfo();
 });
 document.addEventListener("click", function(e){
-  if(!e.target.closest("#fArea")) $("areaList").classList.remove("open");
+  if(!e.target.closest("#fArea")) setAreaListOpen(false);
 });
 
 
