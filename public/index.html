@@ -303,6 +303,37 @@ input,select,textarea{font-family:inherit}
 @keyframes closedZFloat{0%{opacity:0;transform:translateY(8px) scale(.65)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.2)}}
 body.cartbar-closed-empty{padding-bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
+/* ---------- ডেলিভারি শুরুর আগে কার্টে যোগ করলে গ্লাস পপআপ ---------- */
+.closed-popup{
+  position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;
+  padding:22px;background:rgba(8,6,4,.55);overscroll-behavior:none;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.closed-popup.open{display:flex}
+.closed-popup-card{
+  width:min(360px,100%);text-align:center;padding:14px 18px 18px;border-radius:22px;color:#fff;
+  background:linear-gradient(160deg,rgba(255,214,170,.22),rgba(255,255,255,.08) 42%,rgba(60,44,30,.38));
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(255,225,190,.55);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.10);
+  text-shadow:0 1px 10px rgba(0,0,0,.55);
+}
+.closed-popup.open .closed-popup-card{animation:sendingIn .32s cubic-bezier(.2,1.3,.4,1) both}
+.closed-popup .closed-scene{
+  display:flex;position:relative;height:86px;width:100%;
+  align-items:flex-end;justify-content:center;
+}
+.closed-popup-title{margin:4px 0 0;font-size:20px;font-weight:800;line-height:1.4}
+.closed-popup-sub{margin:6px 0 0;font-size:13.5px;color:#ffe3c2}
+.closed-popup-ok{
+  width:100%;min-height:54px;margin-top:16px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ff8a00,#f96d00);color:#241300;
+  font:inherit;font-size:17px;font-weight:700;
+  box-shadow:0 12px 30px rgba(255,106,0,.30);
+}
+.closed-popup-ok:active{transform:scale(.985)}
+
 /* ---------- শেষ অর্ডারের ব্যানার ---------- */
 .last-order-wrap{margin-top:0}
 .last-order-banner{
@@ -711,20 +742,6 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .field .err{display:none;color:var(--red);font-size:14.5px;font-weight:500;margin-top:5px}
 .field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--red)}
 .field.invalid .err{display:block}
-.gps-btn{
-  width:100%;min-height:50px;border-radius:12px;border:1.5px dashed var(--orange);
-  background:var(--orange-soft);color:var(--text);font-size:16px;font-weight:700;margin-top:8px;
-}
-.gps-btn:disabled{opacity:.55}
-.area-info{
-  display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:11px 14px;margin-top:10px;font-size:15.5px;color:var(--muted);line-height:1.5;
-}
-.area-info.show{display:block}
-.area-info b{color:var(--orange)}
-.gps-status{font-size:14px;color:var(--faint);margin:7px 0 0;display:none}
-.gps-status.show{display:block}
-.gps-status.err{color:var(--red);font-weight:700}
 .area-picker{position:relative}
 .area-picker input{padding-right:52px}
 .area-clear{
@@ -1248,6 +1265,15 @@ function localImageUrl(url){
   </div>
 </div>
 
+<div class="closed-popup" id="closedPopup" role="alertdialog" aria-modal="true" aria-labelledby="closedPopupTitle">
+  <div class="closed-popup-card">
+    <div class="closed-scene" aria-hidden="true"><span class="closed-bike">🛵</span><div class="closed-zzz"><span>z</span><span>z</span><span>Z</span></div></div>
+    <p class="closed-popup-title" id="closedPopupTitle">হোম ডেলিভারি বিকেল 4টা থেকে শুরু হবে</p>
+    <p class="closed-popup-sub" id="closedPopupSub">রেস্টুরেন্ট সকাল 11টা থেকে খোলা</p>
+    <button type="button" class="closed-popup-ok" id="closedPopupOk">ওকে</button>
+  </div>
+</div>
+
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="drawer-head">
@@ -1261,14 +1287,11 @@ function localImageUrl(url){
       <div class="field" id="fArea">
         <label for="areaSearch">ডেলিভারির জায়গা <span class="req">*</span></label>
         <div class="area-picker">
-          <input id="areaSearch" type="text" placeholder="জায়গার নাম লিখুন, যেমন: তলাগ্রাম" autocomplete="off" aria-label="জায়গার নাম লিখে খুঁজুন">
+          <input id="areaSearch" type="text" placeholder="জায়গার নাম লিখুন" autocomplete="off" aria-label="জায়গার নাম লিখে খুঁজুন">
           <button type="button" class="area-clear" id="areaClear" aria-label="বাছাই মুছুন">✕</button>
         </div>
         <div class="area-list" id="areaList" role="listbox" aria-label="জায়গার তালিকা"></div>
-        <button type="button" class="gps-btn" id="gpsBtn">📍 আমার অবস্থান থেকে হিসাব করুন</button>
-        <p class="gps-status" id="gpsStatus"></p>
-        <div class="area-info" id="areaInfo"></div>
-        <p class="err">অনুগ্রহ করে তালিকা থেকে আপনার গ্রাম বাছুন।</p>
+        <p class="err">অনুগ্রহ করে তালিকা থেকে আপনার জায়গা বাছুন।</p>
       </div>
       <div class="field" id="fName">
         <label for="inName">আপনার নাম <span class="req">*</span></label>
@@ -1530,7 +1553,6 @@ function localImageUrl(url){
 
 <script>
 /* ================= ডেটা (ডিফল্ট) ================= */
-var RESTAURANT = { lat: 23.375656, lon: 91.04897 }; /* বরুড়া সরকারি কলেজ গেইট */
 /* লাইভ backend (Google Apps Script) — মেনু/দাম/এলাকা/সেটিংস এখান থেকে আসে,
    অর্ডার এখানেই জমা হয়; অ্যাডমিন অ্যাপে বদলালে সাইটে দেখায়। */
 var API_URL = "https://script.google.com/macros/s/AKfycbzTdSZKXCEbtzQgw83EDRSbBTGruhMiBd-bNO61qUIcadITZWMn_6x-bWpraAUmJ4zcww/exec";
@@ -1696,96 +1718,9 @@ var DEFAULT_ITEMS = [
   ["fries-0","fries","ফ্রেঞ্চ ফ্রাই/মাসালা/স্পাইসি",100,true,null]
 ];
 
-/* পরিচিত 86টি জায়গা, কম দূরত্ব থেকে বেশি দূরত্বে সাজানো।
-   নামের পাশে লিস্টের নির্দিষ্ট ডেলিভারি চার্জ দেখায়। */
-var DEFAULT_AREAS = [
-  ["place001", "কলেজ গেইট", "", 0, 0, "village"],
-  ["place002", "বরুড়া সরকারি কলেজ এলাকা", "", 0.2, 5, "village"],
-  ["place003", "বরুড়া বাজার", "", 0.8, 5, "village"],
-  ["place004", "অফিস পাড়া", "", 1, 5, "village"],
-  ["place005", "উপজেলা পরিষদ এলাকা", "", 1, 5, "village"],
-  ["place006", "বরুড়া থানা এলাকা", "", 1, 5, "village"],
-  ["place007", "মৌলভী বাজার", "", 1, 5, "village"],
-  ["place008", "পৌর ভবন এলাকা", "", 1.2, 10, "village"],
-  ["place009", "চৌরাস্তা", "", 1.5, 10, "village"],
-  ["place010", "তলাগ্রাম", "", 1.5, 10, "village"],
-  ["place011", "দেওড়া পূর্ব অংশ", "", 2, 10, "village"],
-  ["place012", "নয়নতলা", "", 2, 10, "village"],
-  ["place013", "বাগমারা", "", 2, 10, "village"],
-  ["place014", "শালুকিয়া", "", 2, 10, "village"],
-  ["place015", "কামেড্ডা", "", 2.5, 15, "village"],
-  ["place016", "দেওড়া পশ্চিম অংশ", "", 2.5, 15, "village"],
-  ["place017", "লতিফপুর", "", 2.5, 15, "village"],
-  ["place018", "সাউদমারা", "", 2.5, 15, "village"],
-  ["place019", "হবিরগাঁও", "", 2.5, 15, "village"],
-  ["place020", "জিনসার", "", 3, 15, "village"],
-  ["place021", "দক্ষিণ পাঁচপুকুরিয়া", "", 3, 15, "village"],
-  ["place022", "বড়ইয়া", "", 3, 15, "village"],
-  ["place023", "বেলভূজ", "", 3, 15, "village"],
-  ["place024", "সাহারপদুয়া", "", 3, 15, "village"],
-  ["place025", "সোমারগাঁও", "", 3, 15, "village"],
-  ["place026", "কলিঞ্জিপাড়া", "", 3.5, 20, "village"],
-  ["place027", "পুরানকাদবা", "", 3.5, 20, "village"],
-  ["place028", "কসামী", "", 4, 20, "village"],
-  ["place029", "কাসেড্ডা", "", 4, 20, "village"],
-  ["place030", "নিশ্চিন্তপুর", "", 4, 20, "village"],
-  ["place031", "হুরুয়া", "", 4, 20, "village"],
-  ["place032", "শাকপুর নতুন বাজার", "", 4.2, 25, "village"],
-  ["place033", "শাকপুর পুরাতন বাজার", "", 4.2, 25, "village"],
-  ["place034", "কাঞ্চনপুর", "", 4.2, 25, "village"],
-  ["place035", "ছোটশাকপুর", "", 4.2, 25, "village"],
-  ["place036", "নিচিন্তপুর", "", 4.2, 25, "village"],
-  ["place037", "শাকপুর", "", 4.2, 25, "village"],
-  ["place038", "সুলতানপুর বাজার", "", 4.3, 25, "village"],
-  ["place039", "শিলমুড়ী উত্তর", "", 4.3, 25, "village"],
-  ["place040", "অর্জুনতলা", "", 4.5, 25, "village"],
-  ["place041", "শুশুন্ডা", "", 4.5, 25, "village"],
-  ["place042", "মহেশপুর বাজার", "", 4.7, 25, "village"],
-  ["place043", "হরিপুর বাজার", "", 4.7, 25, "village"],
-  ["place044", "খোশবাস দক্ষিণ", "", 4.7, 25, "village"],
-  ["place045", "জয়নগর", "", 4.7, 25, "village"],
-  ["place046", "হোসেনপুর", "", 4.7, 25, "village"],
-  ["place047", "কাজীর বাজার", "", 5, 25, "village"],
-  ["place048", "গনকখুলী বাজার", "", 6, 30, "village"],
-  ["place049", "চিলোনিয়া বাজার", "", 6, 30, "village"],
-  ["place050", "আমড়াতলী বাজার", "", 6.3, 35, "village"],
-  ["place051", "ঝলম বাজার", "", 6.3, 35, "village"],
-  ["place052", "ধনিশ্বর বাজার", "", 6.3, 35, "village"],
-  ["place053", "লগ্নসার বাজার", "", 6.3, 35, "village"],
-  ["place054", "শিলমুড়ী বাজার", "", 6.3, 35, "village"],
-  ["place055", "শিলমুড়ী দক্ষিণ", "", 6.3, 35, "village"],
-  ["place056", "আগানগর", "", 6.5, 35, "village"],
-  ["place057", "আমতলী", "", 6.9, 35, "village"],
-  ["place058", "এগারগ্রাম", "", 6.9, 35, "village"],
-  ["place059", "ভবানীপুর", "", 6.9, 35, "village"],
-  ["place060", "পেরপেটি বাজার", "", 7, 35, "village"],
-  ["place061", "শশইয়া বাজার", "", 7, 35, "village"],
-  ["place062", "সোনাইমুড়ী বাজার", "", 7, 35, "village"],
-  ["place063", "বাতাইছড়ি বাজার", "", 8, 40, "village"],
-  ["place064", "ভাউকসার বাজার", "", 8, 40, "village"],
-  ["place065", "ইলাশপুর", "", 8.9, 45, "village"],
-  ["place066", "চিতড্ডা", "", 8.9, 45, "village"],
-  ["place067", "খোশবাস বাজার", "", 9, 45, "village"],
-  ["place068", "রামমোহন বাজার", "", 9, 45, "village"],
-  ["place069", "খোশবাস উত্তর", "", 9, 45, "village"],
-  ["place070", "গালিমপুর", "", 9, 45, "village"],
-  ["place071", "আদ্রা", "", 11.1, 60, "village"],
-  ["place072", "একবাড়িয়া বাজার", "", 13.8, 70, "village"],
-  ["place073", "অশ্বদিয়া বাজার", "", 14.2, 75, "village"],
-  ["place074", "আড্ডা বাজার", "", 14.2, 75, "village"],
-  ["place075", "পশ্চিম আড্ডা", "", 14.2, 75, "village"],
-  ["place076", "পূর্ব আড্ডা", "", 14.2, 75, "village"],
-  ["place077", "পয়ালগাছা বাজার", "", 17.6, 90, "village"],
-  ["place078", "সরাফতি পদয়ার বাজার", "", 17.6, 90, "village"],
-  ["place079", "পদুয়া", "", 17.6, 90, "village"],
-  ["place080", "লক্ষীপুর বাজার", "", 22.3, 115, "village"],
-  ["place081", "কালিকাপুর", "", 22.3, 115, "village"],
-  ["place082", "দুর্গাপুর", "", 22.3, 115, "village"],
-  ["place083", "দৌলতপুর", "", 22.3, 115, "village"],
-  ["place084", "নলুয়া", "", 22.3, 115, "village"],
-  ["place085", "পাচথুবী", "", 22.3, 115, "village"],
-  ["place086", "পেরুল", "", 22.3, 115, "village"]
-];
+/* ডেলিভারি এলাকা মালিক অ্যাপ থেকে নিজে যোগ করেন, নাম আর চার্জ দিয়ে।
+   ওয়েবসাইটে বসানো কোনো লিস্ট নেই, সার্ভারের লিস্টই আসে। */
+var DEFAULT_AREAS = [];
 
 /* ভেতরে বসানো মেনু: লাইভ ক্রম অনুযায়ী সাজানো */
 var EMBEDDED_SETTINGS = {"whatsapp":"8801869215553","ratePerKm":5,"minCharge":0,"minOrderAmount":200,"logo":"https://drive.google.com/thumbnail?id=1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6&sz=w640","openingHours":"সকাল 11টা থেকে","deliveryHours":"বিকেল ৪টা থেকে রাত ৯টা","deliveryMode":"on"};
@@ -1800,7 +1735,7 @@ var EMBEDDED_POPULAR = [{"id": "rice-2", "count": 15, "imageUrl": "https://drive
    বসানো পুরনো ক্রম ঝলক দিয়ে 3-4 সেকেন্ড পর বদলে যায় না।
    সার্ভারের উত্তর এলে সেটাই শেষ কথা, সেভটাও নতুন করে লেখা হয়।
    সেভ করা ডেটা নষ্ট হলে ভেতরে বসানো মেনুই দেখায়। */
-var MENU_CACHE_KEY = "pfMenuCacheV2";
+var MENU_CACHE_KEY = "pfMenuCacheV3";
 function cacheText(v, max){
   if(typeof v !== "string") return "";
   var t = cleanVisible(v);
@@ -1848,10 +1783,9 @@ function sanitizeMenuCacheData(d){
       if(!a || typeof a !== "object") return;
       var aid = cacheText(String(a.id == null ? "" : a.id), 80);
       var aname = cacheText(a.name, 200);
-      var km = +a.km;
-      if(!aid || !aname || areaIds[aid] || !isFinite(km) || km < 0 || km > 500) return;
+      if(!aid || !aname || areaIds[aid]) return;
       areaIds[aid] = true;
-      areas.push({ id:aid, name:aname, union:cacheText(a.union, 120), km:km,
+      areas.push({ id:aid, name:aname, union:cacheText(a.union, 120),
         override:(a.override === null || a.override === undefined || a.override === "" || !isFinite(a.override) || +a.override < 0)
           ? null : +a.override,
         type:(a.type === "municipality" || a.type === "union") ? a.type : "village" });
@@ -1943,11 +1877,11 @@ function defaultSettings(){
     })(),
     items: menuCache ? menuCache.items
       : DEFAULT_ITEMS.map(function(a){ return { id:a[0], cat:a[1], name:a[2], price:a[3], img:a[5] || null, available:a[4] !== false, trending:a[7] === true, desc:a[6] || "" }; }),
-    areas: (menuCache && menuCache.areas.length) ? menuCache.areas
+    areas: menuCache ? menuCache.areas
       : DEFAULT_AREAS.map(function(a){
-          return { id:a[0], name:a[1], union:a[2], km:a[3],
+          return { id:a[0], name:a[1], union:a[2],
                    override:(a[4] === undefined ? null : a[4]),
-                   type:(a[5] || (a[0]==="municipality" ? "municipality" : (a[2]==="ইউনিয়ন" ? "union" : "village"))) };
+                   type:(a[5] || "village") };
         })
   };
 }
@@ -1961,7 +1895,6 @@ var S = defaultSettings();
 var BN = "০১২৩৪৫৬৭৮৯";
 function bn(n){ return toEnDigits(n); }
 function taka(n){ return "৳" + bn(n); }
-function bnKm(km){ return bn((Math.round(km*10)/10).toFixed(1)); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 /* ট্রেন্ডিং: অ্যাপ থেকে trending true এলে কার্ডের উপরের বাম
    কর্ণারে লেগে থাকা লেবেল, নিচ থেকে সোনালি কণা ওড়ে,
@@ -2079,6 +2012,30 @@ function hourStartLabel(totalMin){
 }
 var deliveryOpen = true;
 var deliveryStartLabel = "বিকেল 4টা থেকে";
+/* ডেলিভারি শুরুর আগে কার্টে যোগ করা যাবে। প্রথমবার যোগ করলেই
+   গ্লাস ব্যানার পপআপে আসবে, ওকে চাপলে সরে যাবে আর এই ভিজিটে
+   আর আসবে না। অর্ডার পাঠানো ডেলিভারি সময়ের নিয়মেই থাকবে। */
+var closedPopupShown = false;
+function maybeShowClosedPopup(){
+  if(deliveryOpen || closedPopupShown) return;
+  closedPopupShown = true;
+  var title = $("closedPopupTitle"), sub = $("closedPopupSub");
+  if(deliveryOffMode()){
+    title.textContent = "আজ হোম ডেলিভারি বন্ধ";
+  } else if(deliveryStartLabel.indexOf("আগামীকাল ") === 0){
+    title.innerHTML = "হোম ডেলিভারি আগামীকাল<br>" +
+      esc(deliveryStartLabel.slice("আগামীকাল ".length)) + " শুরু হবে";
+  } else {
+    title.innerHTML = "হোম ডেলিভারি<br>" + esc(deliveryStartLabel) + " শুরু হবে";
+  }
+  sub.textContent = "রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা";
+  $("closedPopup").classList.add("open");
+  if(typeof syncScrollLock === "function") syncScrollLock();
+}
+function hideClosedPopup(){
+  $("closedPopup").classList.remove("open");
+  if(typeof syncScrollLock === "function") syncScrollLock();
+}
 /* deliverySettingsKnown: ফোনে সেভ করা সেটিংস থাকলে বা API থেকে
    সেটিংস এসে গেলে true। প্রথমবারের ভিজিটরের ক্ষেত্রে API আসার
    আগ পর্যন্ত false থাকে, তখন ভুল করে বন্ধ দেখানো হয় না। */
@@ -2138,6 +2095,7 @@ function updateOpenState(){
     deliveryOpen = false;
     deliveryStartLabel = "আজ ডেলিভারি বন্ধ";
   }
+  if(deliveryOpen) closedPopupShown = false;
   document.body.classList.toggle("delivery-closed", !deliveryOpen);
   renderFootHours();
   if(typeof renderAction === "function" && S.items){
@@ -2465,15 +2423,10 @@ function syncPopularButtons(){
       if(ribbon) ribbon.parentNode.removeChild(ribbon);
     }
     /* অবস্থা একই থাকলে আবার বসানো হয় না, বাটন ঝলকায় না */
-    var state = !deliveryOpen ? "closed:" + deliveryStartLabel : "qty:" + qty;
+    var state = "qty:" + qty;
     if(box.dataset.popState === state) return;
     box.dataset.popState = state;
-    if(!deliveryOpen){
-      /* ডেলিভারি বন্ধ থাকলে আগের ধূসর বাটনই থাকে */
-      box.innerHTML = '<button type="button" class="pop-add" data-pop-add="' + esc(id) + '" disabled aria-label="' +
-        esc(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে") + '">' +
-        esc(deliveryStartLabel) + '</button>';
-    } else if(qty === 0){
+    if(qty === 0){
       box.innerHTML = '<button type="button" class="pop-add" data-pop-add="' + esc(id) + '" aria-label="' +
         esc(name + " কার্টে যোগ করুন") + '">+ যোগ করুন</button>';
     } else {
@@ -2578,9 +2531,10 @@ function startPopularAutoSwipe(){
   });
   row.addEventListener("click", function(e){
     var btn = e.target.closest("[data-pop-add]");
-    if(!btn || btn.disabled || !deliveryOpen) return;
+    if(!btn || btn.disabled) return;
     var id = btn.dataset.popAdd;
     setQty(id, (cart[id] || 0) + 1, true);
+    maybeShowClosedPopup();
   });
 })();
 
@@ -2588,7 +2542,6 @@ function startPopularAutoSwipe(){
 var cart = {};            /* id -> qty */
 var mode = "delivery";    /* শুধু হোম ডেলিভারি */
 var selectedAreaId = "";
-var gpsKm = null;
 
 /* ================= কুপন ও অর্ডার নম্বর ================= */
 var coupon = { code:"", status:"none", discount:0, type:"", value:0 };
@@ -2825,25 +2778,16 @@ function areaById(id){
   return null;
 }
 function areaLabel(a){
-  if(!a) return "";
-  if(a.type === "union"){
-    /* API-তে নামেই "(ইউনিয়ন)" থাকে; embedded ফলব্যাকে থাকে না */
-    return a.name.indexOf("(ইউনিয়ন)") !== -1 ? a.name : a.name + " (ইউনিয়ন)";
-  }
-  if(a.type === "municipality") return a.name;
-  if(a.union && a.union !== "ইউনিয়ন") return a.name + " (" + a.union + " ইউনিয়ন)";
-  return a.name;
+  return a ? a.name : "";
 }
 function areaSub(a){
-  if(!a) return "";
-  if(a.type === "union") return "ইউনিয়ন";
-  if(a.type === "municipality") return "";
-  if(a.union && a.union !== "ইউনিয়ন") return a.union + " ইউনিয়ন";
   return "";
 }
 function sortedAreas(){
   return S.areas.slice().sort(function(x, y){
-    return (x.km - y.km);
+    var cx = (x.override !== null && isFinite(x.override)) ? +x.override : 0;
+    var cy = (y.override !== null && isFinite(y.override)) ? +y.override : 0;
+    return (cx - cy) || String(x.name).localeCompare(String(y.name), "bn");
   });
 }var lastCartRemovedAt = 0;
 var lastCartPriceChangedAt = 0;
@@ -2865,17 +2809,13 @@ function pruneCart(){
 function cartCount(){ var c=0; for(var k in cart) c+=cart[k]; return c; }
 function cartTotal(){ var t=0; for(var k in cart){ var it=itemById(k); if(it) t+=it.price*cart[k]; } return t; }
 
-/* ডেলিভারি চার্জ: ceil(কিমি) × রেট, ন্যূনতম চার্জসহ; ম্যানুয়াল ওভাররাইড থাকলে সেটাই */
-function chargeForKm(km){
-  return Math.max(S.minCharge, Math.ceil(km) * S.ratePerKm);
-}
+/* ডেলিভারি চার্জ শুধু মালিকের সেট করা জায়গার লিস্ট থেকে।
+   দূরত্বের হিসাব নেই। */
 function deliveryInfo(){
-  if(gpsKm !== null) return { type:"gps", km:gpsKm, charge:chargeForKm(gpsKm), label:"এলাকা: আমার অবস্থান (GPS)" };
   var a = areaById(selectedAreaId);
-  if(!a) return { type:"none", km:null, charge:null, label:"" };
-  var charge = (a.override !== null && isFinite(a.override)) ? +a.override : chargeForKm(a.km);
-  var label = "এলাকা: " + areaLabel(a);
-  return { type:"area", km:a.km, charge:charge, label:label, override:(a.override !== null) };
+  if(!a) return { type:"none", charge:null, label:"" };
+  var charge = (a.override !== null && isFinite(a.override)) ? +a.override : 0;
+  return { type:"area", charge:charge, label:"এলাকা: " + areaLabel(a), override:(a.override !== null) };
 }
 
 /* ================= মেনু রেন্ডার ================= */
@@ -3014,29 +2954,21 @@ function renderAction(id){
     if(card.classList.contains("combo-card")){
       /* কম্বোতে জনপ্রিয় কার্ডের মতোই পিল বাটন, ট্রেন্ডিং হলে
          বাটনের ভেতরে লাল ঢেউয়ের বৃত্ত আর লেবেল আগের নিয়মে */
-      box.innerHTML = deliveryOpen
-        ? (isTrending(it)
-            ? '<button type="button" class="pop-add is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার"><span class="wave-badge" aria-hidden="true">+</span>যোগ করুন</button>'
-            : '<button type="button" class="pop-add" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button>')
-        : '<button type="button" class="pop-add" disabled aria-label="' +
-          esc(deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি " + deliveryStartLabel + " শুরু হবে") + '">' +
-          esc(deliveryStartLabel) + '</button>';
+      box.innerHTML = isTrending(it)
+        ? '<button type="button" class="pop-add is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার"><span class="wave-badge" aria-hidden="true">+</span>যোগ করুন</button>'
+        : '<button type="button" class="pop-add" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button>';
     } else {
-      box.innerHTML = deliveryOpen
-        ? (isTrending(it)
-            ? '<button type="button" class="add-btn is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার">+</button>'
-            : '<button type="button" class="add-btn" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+</button>')
-        : '<button type="button" class="add-btn" disabled aria-label="' + (deliveryOffMode() ? "আজ হোম ডেলিভারি বন্ধ আছে" : "হোম ডেলিভারি " + esc(deliveryStartLabel) + " শুরু হবে") + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>' +
-          '<span>' + esc(deliveryStartLabel) + '</span></button>';
+      box.innerHTML = isTrending(it)
+        ? '<button type="button" class="add-btn is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার">+</button>'
+        : '<button type="button" class="add-btn" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+</button>';
     }
   } else {
     card.classList.add("in-cart");
     if(lt) lt.textContent = "কার্টে " + bn(qty) + "টি = " + taka(it.price * qty);
-    box.innerHTML = '<div class="stepper' + (deliveryOpen ? '' : ' closed') + '">' +
+    box.innerHTML = '<div class="stepper">' +
       '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি কমান">−</button>' +
       '<span class="qty" aria-label="পরিমাণ">' + bn(qty) + '</span>' +
-      '<button type="button" data-inc="' + esc(id) + '"' + (deliveryOpen ? '' : ' disabled') + ' aria-label="' + esc(it.name) + ' একটি বাড়ান">+</button></div>';
+      '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি বাড়ান">+</button></div>';
   }
 }
 
@@ -3054,9 +2986,14 @@ function setQty(id, qty, pulse){
 document.addEventListener("click", function(e){
   var t = e.target.closest("[data-add],[data-inc],[data-dec]");
   if(!t) return;
-  if(t.dataset.add){ if(deliveryOpen) setQty(t.dataset.add, 1, true); }
-  else if(t.dataset.inc){ if(deliveryOpen) setQty(t.dataset.inc, (cart[t.dataset.inc]||0) + 1, true); }
+  if(t.dataset.add){ setQty(t.dataset.add, 1, true); maybeShowClosedPopup(); }
+  else if(t.dataset.inc){ setQty(t.dataset.inc, (cart[t.dataset.inc]||0) + 1, true); maybeShowClosedPopup(); }
   else if(t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]||0) - 1, false);
+});
+
+$("closedPopupOk").addEventListener("click", hideClosedPopup);
+$("closedPopup").addEventListener("click", function(e){
+  if(e.target === this) hideClosedPopup();
 });
 
 /* ================= কার্ট বার ================= */
@@ -3396,7 +3333,8 @@ function syncScrollLock(){
     $("riderOverlay").classList.contains("open") ||
     $("orderNotFoundOverlay").classList.contains("open") ||
     $("sendingOverlay").classList.contains("open") ||
-    $("minOrderOverlay").classList.contains("open");
+    $("minOrderOverlay").classList.contains("open") ||
+    $("closedPopup").classList.contains("open");
   if(locked && scrollLockY === null){
     scrollLockY = window.scrollY || window.pageYOffset || 0;
     document.documentElement.classList.add("scroll-locked");
@@ -3512,8 +3450,7 @@ function renderDrawer(){
     var discount = couponDiscount(sub);
     var deliveryRow, grand;
     if(di.charge !== null){
-      var kmText = di.km !== null ? ' (আনুমানিক ' + bnKm(di.km) + ' কিমি)' : '';
-      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ' + kmText + '</span><span>' + taka(di.charge) + '</span></div>';
+      deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>' + taka(di.charge) + '</span></div>';
       grand = sub - discount + di.charge;
     } else {
       deliveryRow = '<div class="row"><span>ডেলিভারি চার্জ</span><span>জায়গা বাছলেই হিসাব হবে</span></div>';
@@ -3549,15 +3486,13 @@ drawer.addEventListener("click", function(e){
   else if(t.dataset.remove) setQty(t.dataset.remove, 0, false);
 });
 
-/* ================= এলাকা ও GPS ================= */
+/* ================= ডেলিভারির জায়গা ================= */
 function selectedAreaLabel(){
   var a = areaById(selectedAreaId);
   return a ? areaLabel(a) : "";
 }
-/* সফল পেইজের সাইনবোর্ডে শুধু জায়গার নাম: বন্ধনীর অংশ ও ইউনিয়নের লেখা বাদ।
-   GPS হলে "আপনার বাড়ি"। */
+/* সফল পেইজের সাইনবোর্ডে শুধু জায়গার নাম: বন্ধনীর অংশ ও ইউনিয়নের লেখা বাদ। */
 function successVillageName(){
-  if(gpsKm !== null) return "আপনার বাড়ি";
   var a = areaById(selectedAreaId);
   if(!a || !a.name) return "আপনার বাড়ি";
   var name = toEnDigits(String(a.name))
@@ -3600,17 +3535,18 @@ function renderAreaList(){
   if(q && q === selectedAreaLabel()) q = "";
   var html = "", shown = 0;
   sortedAreas().forEach(function(a){
-    if(q && a.name.indexOf(q) === -1 && (a.union || "").indexOf(q) === -1 && areaLabel(a).indexOf(q) === -1) return;
+    if(q && a.name.indexOf(q) === -1) return;
     shown++;
-    var charge = (a.override !== null && isFinite(a.override)) ? +a.override : chargeForKm(a.km);
+    var charge = (a.override !== null && isFinite(a.override)) ? +a.override : 0;
     html += '<button type="button" class="area-opt' + (a.id === selectedAreaId ? " selected" : "") +
       '" data-area-pick="' + esc(a.id) + '" role="option" aria-selected="' + (a.id === selectedAreaId) + '">' +
-      '<span class="a-main"><span class="a-name">' + esc(a.name) + '</span>' +
-      (areaSub(a) ? '<span class="a-union">' + esc(areaSub(a)) + '</span>' : '') + '</span>' +
-      '<span class="a-km">' + taka(charge) + '<small>আনুমানিক ' + bnKm(a.km) + ' কিমি</small></span></button>';
+      '<span class="a-main"><span class="a-name">' + esc(a.name) + '</span></span>' +
+      '<span class="a-km">' + taka(charge) + '<small>ডেলিভারি চার্জ</small></span></button>';
   });
   list.innerHTML = shown ? html
-    : '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো জায়গা পাওয়া যায়নি। বানান মিলিয়ে দেখুন, অথবা GPS লোকেশন দিন।</div>';
+    : (S.areas.length
+        ? '<div class="area-none">“' + esc(input.value.trim()) + '” নামে কোনো জায়গা পাওয়া যায়নি। বানান মিলিয়ে দেখুন।</div>'
+        : '<div class="area-none">জায়গার লিস্ট এখনো যোগ করা হয়নি।</div>');
 }
 function renderAreaOptions(){
   if(selectedAreaId && !areaById(selectedAreaId)) selectedAreaId = "";
@@ -3619,16 +3555,8 @@ function renderAreaOptions(){
   updateAreaInfo();
 }
 function updateAreaInfo(){
-  var info = $("areaInfo"), di = deliveryInfo();
-  if(di.type === "none"){
-    info.className = "area-info"; info.innerHTML = "";
-  } else if(di.override){
-    info.className = "area-info show";
-    info.innerHTML = '📍 <b>' + esc(di.label) + '</b>, আনুমানিক দূরত্ব <b>' + bnKm(di.km) + ' কিমি</b>, ডেলিভারি চার্জ <b>' + taka(di.charge) + '</b>';
-  } else {
-    info.className = "area-info show";
-    info.innerHTML = '📍 <b>' + esc(di.label) + '</b>, আনুমানিক দূরত্ব <b>' + bnKm(di.km) + ' কিমি</b>, ডেলিভারি চার্জ <b>' + taka(di.charge) + '</b>';
-  }
+  /* জায়গা, দূরত্ব ও চার্জের আলাদা লেখা কার্টে দেখানো হয় না।
+     চার্জ সাজেশনের পাশে আর মোট হিসাবেই থাকে। */
   renderDrawer();
 }
 $("areaSearch").addEventListener("focus", function(){
@@ -3637,7 +3565,6 @@ $("areaSearch").addEventListener("focus", function(){
 });
 $("areaSearch").addEventListener("input", function(){
   if(selectedAreaId && this.value.trim() !== selectedAreaLabel()) selectedAreaId = "";
-  if(gpsKm !== null){ gpsKm = null; $("gpsStatus").className = "gps-status"; }
   $("areaClear").style.display = this.value ? "flex" : "none";
   renderAreaList();
   $("areaList").classList.add("open");
@@ -3650,8 +3577,6 @@ $("areaList").addEventListener("click", function(e){
   var btn = e.target.closest("[data-area-pick]");
   if(!btn) return;
   selectedAreaId = btn.dataset.areaPick;
-  gpsKm = null;
-  $("gpsStatus").className = "gps-status";
   $("fArea").classList.remove("invalid");
   $("areaList").classList.remove("open");
   syncAreaInput();
@@ -3660,8 +3585,6 @@ $("areaList").addEventListener("click", function(e){
 });
 $("areaClear").addEventListener("click", function(){
   selectedAreaId = "";
-  gpsKm = null;
-  $("gpsStatus").className = "gps-status";
   $("areaSearch").value = "";
   $("areaClear").style.display = "none";
   renderAreaList();
@@ -3673,79 +3596,19 @@ document.addEventListener("click", function(e){
   if(!e.target.closest("#fArea")) $("areaList").classList.remove("open");
 });
 
-function haversineKm(lat1, lon1, lat2, lon2){
-  var R = 6371, p = Math.PI/180;
-  var dLat = (lat2-lat1)*p, dLon = (lon2-lon1)*p;
-  var h = Math.sin(dLat/2)*Math.sin(dLat/2) +
-          Math.cos(lat1*p)*Math.cos(lat2*p)*Math.sin(dLon/2)*Math.sin(dLon/2);
-  return 2*R*Math.asin(Math.sqrt(h));
-}
-$("gpsBtn").addEventListener("click", function(){
-  var btn = $("gpsBtn"), status = $("gpsStatus");
-  function showStatus(msg, isErr){
-    status.textContent = msg;
-    status.className = "gps-status show" + (isErr ? " err" : "");
-  }
-  if(!navigator.geolocation){
-    showStatus("এই ব্রাউজারে GPS পাওয়া যাচ্ছে না। উপরের তালিকা থেকে জায়গা বাছুন।", true);
-    return;
-  }
-  btn.disabled = true;
-  showStatus("আপনার অবস্থান খোঁজা হচ্ছে…", false);
-  navigator.geolocation.getCurrentPosition(function(pos){
-    var lat = pos.coords.latitude, lon = pos.coords.longitude;
-    function done(km, approx){
-      btn.disabled = false;
-      km = Math.round(km*10)/10;
-      selectedAreaId = "";
-      $("areaSearch").value = "";
-      $("areaClear").style.display = "none";
-      $("areaList").classList.remove("open");
-      if(km > 10){
-        /* 10 কিলোমিটারের বাইরে হলে এই GPS লোকেশন দিয়ে অর্ডার হবে না।
-           জায়গার তালিকা থেকে বেছে নেওয়ার সুযোগ আগের মতোই থাকে। */
-        gpsKm = null;
-        showStatus("দুঃখিত, এই লোকেশনে ডেলিভারি দেওয়া সম্ভব নয়। রেস্টুরেন্ট থেকে দূরত্ব " + bnKm(km) + " কিমি, সর্বোচ্চ 10 কিমি পর্যন্ত ডেলিভারি দেওয়া হয়।", true);
-        updateAreaInfo();
-        return;
-      }
-      gpsKm = km;
-      $("fArea").classList.remove("invalid");
-      showStatus(approx
-        ? "সড়ক দূরত্ব পাওয়া যায়নি, সরলরেখার দূরত্ব থেকে আনুমানিক হিসাব করা হয়েছে।"
-        : "আপনার অবস্থান থেকে সড়ক দূরত্ব হিসাব করা হয়েছে।", false);
-      updateAreaInfo();
-    }
-    var url = "https://router.project-osrm.org/route/v1/driving/" +
-      RESTAURANT.lon + "," + RESTAURANT.lat + ";" + lon + "," + lat + "?overview=false";
-    fetch(url).then(function(r){ return r.json(); }).then(function(d){
-      if(d && d.routes && d.routes[0] && isFinite(d.routes[0].distance)){
-        done(d.routes[0].distance/1000, false);
-      } else {
-        done(haversineKm(RESTAURANT.lat, RESTAURANT.lon, lat, lon) * 1.3, true);
-      }
-    }).catch(function(){
-      done(haversineKm(RESTAURANT.lat, RESTAURANT.lon, lat, lon) * 1.3, true);
-    });
-  }, function(){
-    btn.disabled = false;
-    showStatus("অবস্থান পাওয়া যায়নি। GPS অনুমতি দেওয়া হয়নি বা সিগন্যাল দুর্বল। উপরের তালিকা থেকে জায়গা বাছুন।", true);
-  }, { timeout: 12000, maximumAge: 60000 });
-});
 
 
 
 /* ================= নাম ঠিকানা সেভ =================
    অর্ডার সফল হলে নাম, মোবাইল, জায়গা, বাসার ঠিকানা ও নোট এই ফোনেই
    সেভ থাকে। পরের বার কার্ট খুললেই ঘরগুলো ভরা থাকে, ডেলিভারি
-   চার্জও হিসাব হয়ে থাকে। বদলে অর্ডার করলে নতুনটাই সেভ হয়।
-   GPS অবস্থান সেভ হয় না। */
+   চার্জও হিসাব হয়ে থাকে। বদলে অর্ডার করলে নতুনটাই সেভ হয়। */
 var pendingSavedAreaId = "";
 function saveCustomer(name, phone, addr, note){
   try{
     localStorage.setItem("pfCustomer", JSON.stringify({
       name: name, phone: phone, address: addr, note: note,
-      areaId: (selectedAreaId && gpsKm === null) ? selectedAreaId : ""
+      areaId: selectedAreaId || ""
     }));
   }catch(e){}
 }
@@ -3760,7 +3623,6 @@ function restoreCustomer(){
   var areaId = String(saved.areaId || "");
   if(areaId && areaById(areaId)){
     selectedAreaId = areaId;
-    gpsKm = null;
     pendingSavedAreaId = "";
   } else if(areaId){
     /* API-র এলাকার তালিকা এলে id মিলিয়ে বাছাই বসানো হবে */
@@ -3773,7 +3635,6 @@ function applyPendingSavedArea(){
   var id = pendingSavedAreaId;
   if(areaById(id)){
     selectedAreaId = id;
-    gpsKm = null;
     pendingSavedAreaId = "";
   }
 }
@@ -4347,10 +4208,6 @@ $("orderBtn").addEventListener("click", function(){
   if(di.type === "none"){
     markInvalid("fArea", true); ok = false; firstBad = firstBad || "areaSearch";
   }
-  if(di.type === "gps" && di.km > 10){
-    toast("দুঃখিত, এই লোকেশনে ডেলিভারি দেওয়া সম্ভব নয়।");
-    return;
-  }
   if(!markInvalid("fName", name.length < 2)){ ok = false; firstBad = firstBad || "inName"; }
   if(!markInvalid("fPhone", !phone)){ ok = false; firstBad = firstBad || "inPhone"; }
   if(!markInvalid("fAddr", addr.length < 5)){ ok = false; firstBad = firstBad || "inAddr"; }
@@ -4425,7 +4282,7 @@ $("orderBtn").addEventListener("click", function(){
     var item = itemById(id);
     return { name:item.name, qty:cart[id], category:catById(item.cat).title };
   });
-  var orderMessageArea = (di.type === "gps") ? addr : successAreaName;
+  var orderMessageArea = successAreaName;
   var orderGrandTotal = Math.max(0, sub - discount + di.charge);
   var couponCode = couponCodeForOrder();
   var lines = [];
@@ -4442,7 +4299,6 @@ $("orderBtn").addEventListener("click", function(){
   if(discount > 0) lines.push("🎟️ কুপন ছাড়: " + taka(discount));
   else if(couponCode) lines.push("🎟️ কুপন কোড: " + couponCode);
   lines.push("🛵 হোম ডেলিভারি, " + di.label);
-  lines.push("📏 আনুমানিক দূরত্ব: " + bnKm(di.km) + " কিমি");
   lines.push("🚚 ডেলিভারি চার্জ: " + taka(di.charge));
   lines.push("💰 সর্বমোট: " + taka(Math.max(0, sub - discount + di.charge)));
   lines.push("");
@@ -4468,8 +4324,7 @@ $("orderBtn").addEventListener("click", function(){
     items: Object.keys(cart).map(function(id){ return { id:id, qty:cart[id] }; }),
     website: ""
   };
-  if(di.type === "gps"){ payload.areaId = "gps"; payload.distanceKm = gpsKm; }
-  else { payload.areaId = selectedAreaId; }
+  payload.areaId = selectedAreaId;
 
   ordering = true;
   var btn = $("orderBtn");
@@ -4664,23 +4519,23 @@ function applyApiData(data){
     if(items.length){ S.items = items; changed = true; }
   }
 
-  if(Array.isArray(data.areas) && data.areas.length){
+  if(Array.isArray(data.areas)){
+    /* সার্ভারের লিস্টই শেষ কথা, খালি হলেও। মালিক অ্যাপে জায়গা
+       যোগ বা ডিলিট করলে এখানেই বদলে যায়। */
     var areas = data.areas.filter(function(a){
-      return a && a.id && a.name && isFinite(a.distanceKm);
+      return a && a.id && a.name;
     }).map(function(a){
       return {
         id: String(a.id),
         name: cleanVisible(a.name),
-        union: cleanVisible(a.union || ""),
-        km: +a.distanceKm,
+        union: "",
         override: (a.manualCharge === null || a.manualCharge === undefined || a.manualCharge === "" || !isFinite(a.manualCharge))
           ? null : +a.manualCharge,
-        type: (a.type === "municipality" || a.type === "union") ? a.type : "village"
+        type: "village"
       };
     });
-    if(areas.length){
-      S.areas = areas; changed = true;
-    }
+    S.areas = areas; changed = true;
+    if(selectedAreaId && !areaById(selectedAreaId)) selectedAreaId = "";
   }
 
   var st = data.settings || {};
