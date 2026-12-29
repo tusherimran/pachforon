@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "3.17",
+  "versionCode": 39,
+  "versionName": "3.18",
   "apkUrl": "https://raw.githubusercontent.com/tusherimran/pachforon/main/app/PachforonAdmin.apk",
-  "notes": "আপডেট চেক আরও নির্ভরযোগ্য হয়েছে। সেটিংসের উপরে অ্যাপের সংস্করণ দেখা যাবে আর আপডেট চেক বাটনও থাকবে।"
+  "notes": "এখন অর্ডার এডিট করা যাবে। অর্ডারের বিবরণে এডিট করুন বাটনে খাবার যোগ বা বাদ, পরিমাণ আর ডেলিভারি চার্জ বদলে সেভ করলেই মোট বদলে যাবে।"
 }
