@@ -1995,6 +1995,7 @@ var deliveryStartLabel = "বিকেল 4টা থেকে";
    আর আসবে না। সময়ের বাইরে অর্ডার অগ্রীম হিসেবে পাঠানো যাবে,
    শুধু মোড off থাকলে অর্ডার বন্ধ থাকবে। */
 var closedPopupShown = false;
+var closedPopupClosedAt = 0;
 function maybeShowClosedPopup(){
   if(deliveryOpen || closedPopupShown) return;
   closedPopupShown = true;
@@ -2007,6 +2008,7 @@ function maybeShowClosedPopup(){
   if(typeof syncScrollLock === "function") syncScrollLock();
 }
 function hideClosedPopup(){
+  if($("closedPopup").classList.contains("open")) closedPopupClosedAt = Date.now();
   $("closedPopup").classList.remove("open");
   if(typeof syncScrollLock === "function") syncScrollLock();
 }
@@ -2529,13 +2531,9 @@ function startPopularAutoSwipe(){
   ["pointerdown", "touchstart", "wheel"].forEach(function(ev){
     row.addEventListener(ev, pause, { passive: true });
   });
-  row.addEventListener("click", function(e){
-    var btn = e.target.closest("[data-pop-add]");
-    if(!btn || btn.disabled) return;
-    var id = btn.dataset.popAdd;
-    setQty(id, (cart[id] || 0) + 1, true);
-    maybeShowClosedPopup();
-  });
+  /* জনপ্রিয় কার্ডের যোগ বাটনও মেনু আর কম্বোর মতোই একই
+     document ক্লিক হ্যান্ডলারে যাবে, আলাদা হ্যান্ডলার নেই।
+     ফলে সব জায়গায় কার্টে যোগের নিয়ম একই থাকে। */
 })();
 
 /* ================= অবস্থা ================= */
@@ -2849,7 +2847,15 @@ if("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia(
 function watchReveal(root){
   if(!root) return;
   root.querySelectorAll("[data-reveal-key]").forEach(function(el){
-    if(revealedKeys[el.dataset.revealKey] || !revealObserver){
+    /* যেটা ইতিমধ্যে স্ক্রিনে আছে বা স্ক্রল করে পার হয়ে গেছে,
+       সেটা আর অ্যানিমেট হবে না, সরাসরি দেখা যাবে। মেনু আবার
+       রেন্ডার হলেও দেখা সেকশন ধাক্কা দিয়ে আবার লোড হবে না।
+       শুধু স্ক্রিনের নিচে থাকা অংশ স্ক্রলে একবার ভেসে উঠবে। */
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    var alreadySeen = r && r.top < window.innerHeight * 0.94 &&
+      r.left < window.innerWidth && r.right > 0;
+    if(revealedKeys[el.dataset.revealKey] || !revealObserver || alreadySeen){
+      if(el.dataset.revealKey) revealedKeys[el.dataset.revealKey] = true;
       el.classList.add("in","instant");
     } else {
       el.classList.add("reveal");
@@ -2859,8 +2865,30 @@ function watchReveal(root){
 }
 
 var spy = null;
+var lastMenuRenderKey = "";
+function menuRenderKey(){
+  try{
+    return JSON.stringify([
+      CATEGORIES.map(function(c){ return [c.id, c.title, c.img]; }),
+      S.items.map(function(it){
+        return [it.id, it.cat, it.name, it.price, it.img || "",
+          it.available !== false, it.trending === true, it.desc || ""];
+      })
+    ]);
+  }catch(e){ return ""; }
+}
 function renderMenu(){
   pruneCart();
+  /* মেনুর দেখানো তথ্য একই থাকলে পুরো মেনু আবার বানানো হয় না।
+     API রিফ্রেশে শুধু সেটিংস বা এলাকা বদলালেও সেকশনগুলো
+     ধাক্কা দিয়ে আবার লোড হবে না, স্ক্রল আর কার্ট ঠিক থাকবে। */
+  var renderKey = menuRenderKey();
+  if(renderKey && renderKey === lastMenuRenderKey && $("menuRoot").children.length){
+    S.items.forEach(function(it){ renderAction(it.id); });
+    if(typeof syncPopularButtons === "function") syncPopularButtons();
+    return;
+  }
+  lastMenuRenderKey = renderKey;
   var root = $("menuRoot"), chipsEl = $("chips");
   root.innerHTML = ""; chipsEl.innerHTML = "";
 
@@ -2984,6 +3012,10 @@ function renderAction(id){
 }
 
 function setQty(id, qty, pulse){
+  /* পপআপের ওকে চাপার ঠিক পরের মুহূর্তে কোনো বাড়তি ক্লিক
+     নিচের স্টেপারের মাইনাসে পড়লেও কার্ট থেকে খাবার যাবে না।
+     ইচ্ছে করে কমাতে চাইলে একটু পর আবার চাপলেই হবে। */
+  if(qty < (cart[id] || 0) && Date.now() - closedPopupClosedAt < 500) return;
   if(qty <= 0) delete cart[id]; else cart[id] = Math.min(qty, 99);
   /* প্রথম খাবার কার্টে উঠলেই অর্ডার নম্বর আগেভাগে নেওয়া শুরু */
   if(qty > 0 && typeof maybePrefetchOrderNumber === "function") maybePrefetchOrderNumber();
@@ -2995,15 +3027,18 @@ function setQty(id, qty, pulse){
 }
 
 document.addEventListener("click", function(e){
-  var t = e.target.closest("[data-add],[data-inc],[data-dec]");
+  var t = e.target.closest("[data-add],[data-pop-add],[data-inc],[data-dec]");
   if(!t) return;
-  if(t.dataset.add){ setQty(t.dataset.add, 1, true); maybeShowClosedPopup(); }
+  e.stopPropagation();
+  if(t.dataset.popAdd){ setQty(t.dataset.popAdd, (cart[t.dataset.popAdd]||0) + 1, true); maybeShowClosedPopup(); }
+  else if(t.dataset.add){ setQty(t.dataset.add, 1, true); maybeShowClosedPopup(); }
   else if(t.dataset.inc){ setQty(t.dataset.inc, (cart[t.dataset.inc]||0) + 1, true); maybeShowClosedPopup(); }
   else if(t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]||0) - 1, false);
 });
 
-$("closedPopupOk").addEventListener("click", hideClosedPopup);
+$("closedPopupOk").addEventListener("click", function(e){ e.stopPropagation(); hideClosedPopup(); });
 $("closedPopup").addEventListener("click", function(e){
+  e.stopPropagation();
   if(e.target === this) hideClosedPopup();
 });
 
@@ -3464,7 +3499,7 @@ function renderDrawer(){
     var cc = $("clearCart");
     if(cc) cc.addEventListener("click", function(){
       var old = Object.keys(cart); cart = {};
-      old.forEach(renderAction); renderCartBar(false); renderDrawer(); scheduleCouponRecheck();
+      old.forEach(renderAction); syncPopularButtons(); renderCartBar(false); renderDrawer(); scheduleCouponRecheck();
     });
   }
   var btn = $("orderBtn");
@@ -4124,6 +4159,7 @@ function goHome(){
   var oldIds = Object.keys(cart);
   cart = {};
   oldIds.forEach(renderAction);
+  syncPopularButtons();
   resetCoupon(true);
   renderCartBar(false);
   renderDrawer();
@@ -4369,6 +4405,7 @@ $("orderBtn").addEventListener("click", function(){
     var oldIds = Object.keys(cart);
     cart = {};
     oldIds.forEach(renderAction);
+    syncPopularButtons();
     resetCoupon(true);
     renderCartBar(false);
     renderDrawer();
