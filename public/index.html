@@ -236,7 +236,7 @@ input,select,textarea{font-family:inherit}
 .how .n{
   position:relative;z-index:1;
   display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
-  background:var(--orange);color:#241300;font-weight:700;font-size:17px;margin-bottom:7px;
+  background:var(--orange);color:#241300;font-weight:700;font-size:15.5px;margin-bottom:7px;
   box-shadow:0 0 16px rgba(255,106,0,.35);
 }
 .how p{margin:0;font-size:clamp(13.5px,4vw,15.5px);font-weight:700;color:var(--text);line-height:1.35;white-space:nowrap}
@@ -560,6 +560,13 @@ section.cat{scroll-margin-top:134px;padding-top:24px;min-width:0}
 }
 .stepper button:active{transform:scale(.92)}
 .stepper .qty{min-width:34px;text-align:center;font-weight:700;font-size:17px}
+.plus-icon,.minus-icon{display:block;flex:0 0 auto;overflow:visible;pointer-events:none}
+.add-btn .plus-icon{width:22px;height:22px}
+.stepper button{padding:0;line-height:0}
+.stepper button .plus-icon,.stepper button .minus-icon{width:18px;height:18px}
+.pop-add>.plus-icon{width:15px;height:15px}
+.pop-add>.wave-badge{padding:0;line-height:0}
+.pop-add .wave-badge .plus-icon{width:17px;height:17px}
 /* ট্রেন্ডিং খাবার: কার্ডের উপরের বাম কর্ণারে লেগে থাকা লেবেল,
    নিচের ডান কোণ গোল। আগুনের আইকন নয়, লেবেলের নিচ থেকে
    ছোট সোনালি কণা উড়ে উঠে মিলিয়ে যায়। খাবারের নাম লেবেলের
@@ -615,10 +622,21 @@ section.cat{scroll-margin-top:134px;padding-top:24px;min-width:0}
 .no-result b{color:var(--text)}
 
 /* ---------- Footer ---------- */
-footer{border-top:1px solid var(--line);background:var(--bg2);padding:28px 0 20px;color:var(--muted)}
-footer .fname{color:var(--text);font-size:22px;font-weight:700;margin:0 0 6px}
-footer p{margin:4px 0;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.45}
-footer a{color:var(--orange);text-decoration:none;font-weight:600;display:inline-block;padding:6px 0}
+footer{position:relative;overflow:hidden;border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;background:var(--bg2);padding:22px 0 20px;color:var(--muted);text-align:center}
+footer::before{content:"";position:absolute;bottom:-58%;right:-34%;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,0,.34) 0%,rgba(255,106,0,.15) 45%,rgba(255,106,0,0) 70%);filter:blur(12px);pointer-events:none;animation:footerGlow 10s ease-in-out infinite alternate;will-change:transform}
+@keyframes footerGlow{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-36%,-24px,0) scale(1.06)}100%{transform:translate3d(-72%,-8px,0) scale(1.1)}}
+footer .wrap{position:relative;z-index:1}
+footer .fname{color:var(--text);font-size:26px;font-weight:800;line-height:1.2;margin:0 0 12px}
+.foot-list{width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.foot-row{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;max-width:100%;margin:0;font-size:14.5px;line-height:1.4;color:#e6d9c3;text-align:center}
+.foot-row>span:last-child{flex:0 1 auto;min-width:0;text-align:center}
+#footHours{max-width:250px}
+.foot-row-hours .foot-ic{transform:translateX(8px)}
+.foot-ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff9a1f,var(--orange2));color:#fff;box-shadow:0 6px 18px rgba(255,122,0,.35)}
+.foot-ic svg{width:16px;height:16px;display:block}
+.foot-row a{color:var(--orange);text-decoration:none;font-weight:700;font-size:15.5px}
+.foot-fb{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 22px;border:1.5px solid var(--orange);border-radius:999px;background:rgba(255,138,0,.07);color:var(--orange);text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 0 22px rgba(255,122,0,.22)}
+@media(prefers-reduced-motion:reduce){footer::before{animation:none}}
 .admin-link{
   background:none;border:1px solid var(--line);color:var(--faint);border-radius:999px;
   min-height:44px;padding:7px 16px;font-size:14px;font-weight:600;margin-top:16px;
@@ -682,6 +700,8 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
   width:44px;height:44px;border:0;border-radius:50%;background:var(--card2);color:var(--text);
   font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;
 }
+.mini-stepper button{padding:0;line-height:0}
+.mini-stepper button .plus-icon,.mini-stepper button .minus-icon{width:17px;height:17px}
 .mini-stepper .qty{min-width:28px;text-align:center;font-weight:700}
 .remove-btn{
   width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--red);
@@ -882,6 +902,54 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
   color:#fff;font-size:19px;cursor:pointer;
 }
+
+/* ---------- ফোন নম্বর নিশ্চিতকরণ পপআপ: গ্লাস পপআপের সেইম স্টাইল ---------- */
+.phone-confirm-overlay{
+  position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;
+  padding:22px;background:rgba(8,6,4,.55);overscroll-behavior:none;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.phone-confirm-overlay.open{display:flex}
+.phone-confirm-card{
+  position:relative;width:min(360px,100%);text-align:center;padding:22px 18px 18px;border-radius:22px;color:#fff;
+  background:linear-gradient(160deg,rgba(255,214,170,.22),rgba(255,255,255,.08) 42%,rgba(60,44,30,.38));
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(255,225,190,.55);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.10);
+  text-shadow:0 1px 10px rgba(0,0,0,.55);
+}
+.phone-confirm-overlay.open .phone-confirm-card{animation:sendingIn .32s cubic-bezier(.2,1.3,.4,1) both}
+.phone-confirm-icon{
+  width:76px;height:76px;margin:0 auto 14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--orange);
+  background:linear-gradient(160deg,rgba(255,214,170,.20),rgba(255,255,255,.06) 55%,rgba(255,106,0,.12));
+  border:1px solid rgba(255,225,190,.55);
+  box-shadow:0 0 34px rgba(255,106,0,.28),inset 0 1px 0 rgba(255,255,255,.40);
+}
+.phone-confirm-icon svg{width:36px;height:36px}
+.phone-confirm-title{margin:4px 0 0;color:#fff;font-size:20px;font-weight:800;line-height:1.4}
+.phone-confirm-number{
+  margin:10px 0 0;color:var(--orange);direction:ltr;
+  font-size:clamp(28px,8.5vw,34px);font-weight:800;line-height:1.25;letter-spacing:1px;
+  font-variant-numeric:tabular-nums;word-break:break-all;
+}
+.phone-confirm-sub{margin:8px 0 0;color:#ffe3c2;font-size:15px;line-height:1.55}
+.phone-confirm-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
+.phone-confirm-change{
+  min-height:54px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(255,214,170,.20),rgba(255,255,255,.06));
+  border:1px solid rgba(255,225,190,.55);color:#fff;
+  font:inherit;font-size:16px;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+.phone-confirm-ok{
+  min-height:54px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ff8a00,#f96d00);color:#241300;
+  font:inherit;font-size:16px;font-weight:700;
+  box-shadow:0 12px 30px rgba(255,106,0,.30);
+}
+.phone-confirm-change:active,.phone-confirm-ok:active{transform:scale(.985)}
 
 /* ---------- Order success page (straight running road, kick start) ---------- */
 .rider-overlay{
@@ -1136,7 +1204,7 @@ input[type=file].hidden-file{position:absolute;width:1px;height:1px;opacity:0;ov
   #successBike{transform:translate(325px,281px)}
   .success-pin,.pin-shadow,.success-bike-cruise,.success-bike-bob,.success-wheel,.sparkle,.window-glow,.success-sign,.success-fade,.road-dashes,.kick-leg,.speed-lines,.exhaust-puff{animation:none}
   .speed-fade{opacity:0}
-  .minorder-overlay.open .minorder-card,.sending-overlay.open .sending-card,.sending-overlay.open .pot-lid,.sending-overlay.open .pot-body,.sending-overlay.open .steam,.sending-overlay.open .pot-spark,.sending-overlay.open .pot-vibe,.sending-overlay.open .pot-glow,.sending-overlay.open .sending-dots span{animation:none}
+  .minorder-overlay.open .minorder-card,.phone-confirm-overlay.open .phone-confirm-card,.sending-overlay.open .sending-card,.sending-overlay.open .pot-lid,.sending-overlay.open .pot-body,.sending-overlay.open .steam,.sending-overlay.open .pot-spark,.sending-overlay.open .pot-vibe,.sending-overlay.open .pot-glow,.sending-overlay.open .sending-dots span{animation:none}
   .steam{opacity:.7}
   .hero-bg .slide,.hero-bg .slide.ready,.brand,.cart-icon-btn,.hero-icon-btn,
   .hero-actions .btn,.how div,.hero-particles span,.last-order-banner{animation:none}
@@ -1165,7 +1233,7 @@ input[type=file].hidden-file{position:absolute;width:1px;height:1px;opacity:0;ov
    ম্যাপিংয়ে Drive ছবির আইডির বিপরীতে assets এর পথ থাকে।
    ম্যাপিংয়ে না থাকলে আগের মতো Drive লিংকই চলে।
    নতুন আপলোড sync-images.py চালালে ম্যাপিংয়ে যোগ হয়। */
-var UPLOADED_IMAGE_MAP = /*UPLOADED_IMAGE_MAP_START*/{"1-Jf98KoN-PoPImBtO5gP6VvwUSHmw74j": "assets/hero-300e01.webp", "10V5liK3jVSt6M5a0vA8roMMTSMnI25rD": "assets/hero-15a18a.webp", "11auxmlxpzLanL0G3eZLuIDKOABeXebRx": "assets/hero-f390f5.webp", "15ulBL4if3Injjc2OYoKVUrdRpYMBvGH6": "assets/hero-6ffb7d.webp", "160vGOSQcodsQJNl7UIQXPHKy_P7UYgg-": "assets/hero-fad6eb.webp", "18Yi8Z_FYFAyt1kGTm--rid34a058znyl": "assets/hero-23d8e6.webp", "18b0QGf0A52yuIML5aHcMFwMLoE1w4GAc": "assets/food-item-my6uv9yiai-9c598d.webp", "19C4cCLp1V22smZy9rbqBrsVxOeTEpjOI": "assets/food-item-my5ult2nau-e7b240.webp", "1AfzbvJKUzII_zzaBaaOyMqTC6c3ttGS1": "assets/hero-4bb051.webp", "1Bms7FnJNuxM_hWjGIM9uwkDjY5pXMVre": "assets/food-item-my5ulq6ohi-12ad16.webp", "1DqBnOBT6Hw2YIIqTjnWGEpZQSTJpYW0A": "assets/hero-7c3206.webp", "1EQgAZHM5bMRm9-g8SxD2KZQcQYGPJd9V": "assets/hero-0875a6.webp", "1KsQX3i0ZbfER3CURsTDLBnSVM_Ia_Dj2": "assets/food-item-my5ulnaf9x-f1b674.webp", "1NXetW_KRHCPRiSA3Vxdfon6Vma6BUAyj": "assets/hero-7bfd08.webp", "1OLwBDKkiMonfGljOXlPiJAPToTgh6cGp": "assets/hero-e82205.webp", "1QBb0EfKcX-DCff-7O2t7ixrPIQmZiloQ": "assets/hero-1f167c.webp", "1Stb4kP9k3zv2z6j302xs9rv8sOo22ccw": "assets/food-item-my5ulvekgi-4645b9.webp", "1UvuUFI9tHwDey965i_NBp8rbM6qH-B3g": "assets/hero-2b5a52.webp", "1ZhuxkQDLyS8tmmngEJtV4gLXrzBIYuYY": "assets/hero-2d3e90.webp", "1aQE9pEhi7VvzFJkC8vDBx3vU76IxQ-GA": "assets/hero-f938b6.webp", "1dCSbDHbct0VmaSenOj6oF6K5Wb-IK_3u": "assets/food-rice-1-00aa7f.webp", "1fJpXTBo5hVxfZinCxxxT_m9Gm8z7LndK": "assets/hero-669efd.webp", "1kpigPC6IjJ3oNyMnyN9RAyqwiBZFUDZi": "assets/food-rice-0-c868ca.webp", "1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt": "assets/food-rice-2-83e3f3.webp", "1m0mxKqPnUVX62Q3EPCbClMYf8xS0N4Fd": "assets/hero-d8a32b.webp", "1nPuivpx2SsIiZ-MxnNjahY6DnYCR51lz": "assets/food-rice-3-b42626.webp", "1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6": "assets/logo-cd8a8b.webp", "1p__F8TpSlIxV2rroo8_KfmCLdOV85bTm": "assets/food-meatbox-0-293964.webp", "1pdnTivIszHmYLFK5PVto9TaAF6c8-s9j": "assets/hero-d92d9e.webp", "1pxVuomkv22UpJrBd7tMKlKkU0wAt7x-6": "assets/hero-fb3b64.webp", "1quWmOGiIq8WSIGSUJwMCifsimYN6F59h": "assets/hero-eb8a9a.webp", "1se3EEpJLE93zycnMbWreRG9F9MQfkq8P": "assets/food-burger-1-7769bb.webp", "1ujylndiCQvV02Z7PfNvObd9LO-2hkU8-": "assets/food-meatbox-3-e96cd1.webp", "1xIrw9p5o6efj5OiIMuXGQ8bUf3zG34xo": "assets/hero-8743b4.webp", "1zbYiIMvIEHjNthPv-gTKVVhhwEW3Bn6i": "assets/hero-9d069c.webp"}/*UPLOADED_IMAGE_MAP_END*/;
+var UPLOADED_IMAGE_MAP = /*UPLOADED_IMAGE_MAP_START*/{"1-Jf98KoN-PoPImBtO5gP6VvwUSHmw74j": "assets/hero-300e01.webp", "10V5liK3jVSt6M5a0vA8roMMTSMnI25rD": "assets/hero-15a18a.webp", "11auxmlxpzLanL0G3eZLuIDKOABeXebRx": "assets/hero-f390f5.webp", "15ulBL4if3Injjc2OYoKVUrdRpYMBvGH6": "assets/hero-6ffb7d.webp", "160vGOSQcodsQJNl7UIQXPHKy_P7UYgg-": "assets/hero-fad6eb.webp", "18Yi8Z_FYFAyt1kGTm--rid34a058znyl": "assets/hero-23d8e6.webp", "18b0QGf0A52yuIML5aHcMFwMLoE1w4GAc": "assets/food-item-my6uv9yiai-9c598d.webp", "19C4cCLp1V22smZy9rbqBrsVxOeTEpjOI": "assets/food-item-my5ult2nau-e7b240.webp", "1AfzbvJKUzII_zzaBaaOyMqTC6c3ttGS1": "assets/hero-4bb051.webp", "1Bms7FnJNuxM_hWjGIM9uwkDjY5pXMVre": "assets/food-item-my5ulq6ohi-12ad16.webp", "1DqBnOBT6Hw2YIIqTjnWGEpZQSTJpYW0A": "assets/hero-7c3206.webp", "1EQgAZHM5bMRm9-g8SxD2KZQcQYGPJd9V": "assets/hero-0875a6.webp", "1KsQX3i0ZbfER3CURsTDLBnSVM_Ia_Dj2": "assets/food-item-my5ulnaf9x-f1b674.webp", "1NXetW_KRHCPRiSA3Vxdfon6Vma6BUAyj": "assets/hero-7bfd08.webp", "1OLwBDKkiMonfGljOXlPiJAPToTgh6cGp": "assets/hero-e82205.webp", "1QBb0EfKcX-DCff-7O2t7ixrPIQmZiloQ": "assets/hero-1f167c.webp", "1Stb4kP9k3zv2z6j302xs9rv8sOo22ccw": "assets/food-item-my5ulvekgi-4645b9.webp", "1UvuUFI9tHwDey965i_NBp8rbM6qH-B3g": "assets/hero-2b5a52.webp", "1ZhuxkQDLyS8tmmngEJtV4gLXrzBIYuYY": "assets/hero-2d3e90.webp", "1aQE9pEhi7VvzFJkC8vDBx3vU76IxQ-GA": "assets/hero-f938b6.webp", "1fJpXTBo5hVxfZinCxxxT_m9Gm8z7LndK": "assets/hero-669efd.webp", "1m0mxKqPnUVX62Q3EPCbClMYf8xS0N4Fd": "assets/hero-d8a32b.webp", "1nx1W6bwpE-YX41zaCiTlgJ3zG5D3HWn6": "assets/logo-cd8a8b.webp", "1p__F8TpSlIxV2rroo8_KfmCLdOV85bTm": "assets/food-meatbox-0-293964.webp", "1pdnTivIszHmYLFK5PVto9TaAF6c8-s9j": "assets/hero-d92d9e.webp", "1pxVuomkv22UpJrBd7tMKlKkU0wAt7x-6": "assets/hero-fb3b64.webp", "1quWmOGiIq8WSIGSUJwMCifsimYN6F59h": "assets/hero-eb8a9a.webp", "1se3EEpJLE93zycnMbWreRG9F9MQfkq8P": "assets/food-burger-1-7769bb.webp", "1xIrw9p5o6efj5OiIMuXGQ8bUf3zG34xo": "assets/hero-8743b4.webp", "1zbYiIMvIEHjNthPv-gTKVVhhwEW3Bn6i": "assets/hero-9d069c.webp"}/*UPLOADED_IMAGE_MAP_END*/;
 function localImageUrl(url){
   if(!url || typeof url !== "string") return url;
   var m = url.match(/[?&]id=([A-Za-z0-9_-]+)/) ||
@@ -1229,7 +1297,7 @@ function localImageUrl(url){
      সার্ভারের নতুন তালিকা দিয়ে এই কার্ড বদলে যায়। স্কেলেটন নেই। -->
 <section class="gallery wrap" id="gallerySection">
   <h2 class="reveal" data-reveal-key="pop-head">জনপ্রিয় খাবার</h2>
-  <div class="gallery-row" id="galleryRow"><article class="pop-card reveal" data-reveal-key="pop-rice-2" data-pop-static="rice-2"><div class="pop-img-wrap" style="background-image:url(assets/cat-rice-v1.webp)"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><span class="pop-action" data-pop-action="rice-2"><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-0" style="transition-delay:45ms" data-pop-static="meatbox-0"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-0"><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-5" style="transition-delay:90ms" data-pop-static="meatbox-5"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-5"><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div></article></div>
+  <div class="gallery-row" id="galleryRow"><article class="pop-card reveal" data-reveal-key="pop-rice-2" data-pop-static="rice-2"><div class="pop-img-wrap" style="background-image:url(assets/cat-rice-v1.webp)"><img draggable="false" src="https://drive.google.com/thumbnail?id=1l9stZtnoCqQa2zCE7ib6suNfA-FXoMFt&amp;sz=w640" alt="ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস" decoding="async" loading="eager" fetchpriority="high"></div><div class="pop-body"><div class="pop-name">ফ্রাইড রাইস, চাইনিজ ভেজিটেবল, তান্দুরি চিকেন, স্পেশাল রাইতা, ড্রিংকস</div><div class="pop-row"><span class="pop-price">৳250</span><span class="pop-action" data-pop-action="rice-2"><button type="button" class="pop-add" data-pop-add="rice-2" aria-label="ফ্রাইড রাইস প্ল্যাটার কার্টে যোগ করুন"><svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>যোগ করুন</span></button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-0" style="transition-delay:45ms" data-pop-static="meatbox-0"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/food-meatbox-0-293964.webp" alt="স্পেশাল মিট বক্স" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">স্পেশাল মিট বক্স</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-0"><button type="button" class="pop-add" data-pop-add="meatbox-0" aria-label="স্পেশাল মিট বক্স কার্টে যোগ করুন"><svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>যোগ করুন</span></button></span></div></div></article><article class="pop-card reveal" data-reveal-key="pop-meatbox-5" style="transition-delay:90ms" data-pop-static="meatbox-5"><div class="pop-img-wrap" style="background-image:url(assets/cat-meatbox-v1.webp)"><img draggable="false" src="assets/cat-meatbox-v1.webp" alt="চিজ সাব স্যান্ডউইচ" decoding="async" loading="lazy"></div><div class="pop-body"><div class="pop-name">চিজ সাব স্যান্ডউইচ</div><div class="pop-row"><span class="pop-price">৳150</span><span class="pop-action" data-pop-action="meatbox-5"><button type="button" class="pop-add" data-pop-add="meatbox-5" aria-label="চিজ সাব স্যান্ডউইচ কার্টে যোগ করুন"><svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>যোগ করুন</span></button></span></div></div></article></div>
 </section>
 <noscript><style>.gallery .reveal{opacity:1;transform:none}</style></noscript>
 
@@ -1254,10 +1322,12 @@ function localImageUrl(url){
 <footer>
   <div class="wrap">
     <p class="fname">পাঁচফোড়ন</p>
-    <p>📍 বরুড়া সরকারি কলেজ গেইট, বরুড়া, কুমিল্লা</p>
-    <p>📞 WhatsApp / কল: <a id="footPhone" href="tel:+8801869215553">01869215553</a></p>
-    <p id="footHours">🕐 রেস্টুরেন্ট সকাল 11টা থেকে খোলা, হোম ডেলিভারি বিকেল 4টা থেকে রাত 9টা</p>
-    <p><a href="https://www.facebook.com/share/1KhcJcBR9n/" target="_blank" rel="noopener">আমাদের Facebook পেজ →</a></p>
+    <div class="foot-list">
+      <p class="foot-row"><span class="foot-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 8.5c0 5.25 7 13.5 7 13.5s7-8.25 7-13.5C19 5.13 15.87 2 12 2zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span>বরুড়া সরকারি কলেজ গেইট, বরুড়া, কুমিল্লা</span></p>
+      <p class="foot-row"><span class="foot-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><span>WhatsApp / কল: <a id="footPhone" href="tel:+8801869215553">01869215553</a></span></p>
+      <p class="foot-row foot-row-hours"><span class="foot-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span><span id="footHours">রেস্টুরেন্ট সকাল 11টা থেকে খোলা, হোম ডেলিভারি বিকেল 4টা থেকে রাত 9টা</span></p>
+    </div>
+    <a class="foot-fb" href="https://www.facebook.com/share/1KhcJcBR9n/" target="_blank" rel="noopener">আমাদের Facebook পেজ →</a>
   </div>
 </footer>
 
@@ -1412,6 +1482,20 @@ function localImageUrl(url){
   <h2 class="minorder-title" id="minOrderTitle">মিনিমাম অর্ডার অ্যামাউন্ট 200 টাকা</h2>
   <p class="minorder-sub" id="minOrderSub">আরো <b>0 টাকার</b> খাবার যোগ করুন</p>
   <button class="minorder-btn" id="minOrderAddBtn" type="button">আরো খাবার যোগ করুন</button>
+ </div>
+</div>
+
+<!-- Phone number confirmation popup: glass style, shown before the order is sent -->
+<div class="phone-confirm-overlay" id="phoneConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="phoneConfirmTitle" aria-describedby="phoneConfirmNumber phoneConfirmSub">
+ <div class="phone-confirm-card">
+  <div class="phone-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+  <h2 class="phone-confirm-title" id="phoneConfirmTitle">এই নম্বরেই কল যাবে তো?</h2>
+  <p class="phone-confirm-number" id="phoneConfirmNumber"></p>
+  <p class="phone-confirm-sub" id="phoneConfirmSub">একটা সংখ্যা ভুল হলে আমরা ফোনে পাব না।</p>
+  <div class="phone-confirm-actions">
+   <button class="phone-confirm-change" id="phoneConfirmChangeBtn" type="button">বদলাব</button>
+   <button class="phone-confirm-ok" id="phoneConfirmOkBtn" type="button">নম্বর ঠিক আছে</button>
+  </div>
  </div>
 </div>
 
@@ -1903,6 +1987,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
 function bn(n){ return toEnDigits(n); }
 function taka(n){ return "৳" + bn(n); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+/* প্লাস/মাইনাস লেখার অক্ষর নয়, SVG আইকন: ফন্টের baseline এর কারণে
+   অক্ষরটা বৃত্তের উপরের দিকে দেখাত; SVG ঠিক সেন্টারে বসে। */
+var PLUS_ICON = '<svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
+var MINUS_ICON = '<svg class="minus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>';
 /* ট্রেন্ডিং: অ্যাপ থেকে trending true এলে কার্ডের উপরের বাম
    কর্ণারে লেগে থাকা লেবেল, নিচ থেকে সোনালি কণা ওড়ে,
    আর যোগ বাটনে লাল ঢেউ। মেনুতে এই ফিল্ড না থাকলে false,
@@ -2123,7 +2211,7 @@ function syncHoursSeo(){
 function renderFootHours(){
   var el = $("footHours");
   if(!el) return;
-  el.textContent = "🕐 রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা, হোম ডেলিভারি " + formatHours(S.deliveryHours) + (deliveryOffMode() ? ", আজ হোম ডেলিভারি বন্ধ" : "");
+  el.textContent = "রেস্টুরেন্ট " + formatHours(S.openingHours, "সকাল 11টা থেকে") + " খোলা, হোম ডেলিভারি " + formatHours(S.deliveryHours) + (deliveryOffMode() ? ", আজ হোম ডেলিভারি বন্ধ" : "");
   syncHoursSeo();
 }
 function updateOpenState(){
@@ -2443,7 +2531,7 @@ function buildPopularCards(row, entries){
         '<div class="pop-row"><span class="pop-price">' + taka(it.price) + '</span>' +
         '<span class="pop-action" data-pop-action="' + esc(it.id) + '">' +
         '<button type="button" class="pop-add" data-pop-add="' + esc(it.id) + '" ' +
-        'aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button></span></div></div>';
+        'aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">' + PLUS_ICON + '<span>যোগ করুন</span></button></span></div></div>';
       var img = card.querySelector("img");
       img.onload = function(){ popMarkImgLoaded(img); };
       img.onerror = function(){
@@ -2477,13 +2565,13 @@ function syncPopularButtons(){
     box.dataset.popState = state;
     if(qty === 0){
       box.innerHTML = '<button type="button" class="pop-add" data-pop-add="' + esc(id) + '" aria-label="' +
-        esc(name + " কার্টে যোগ করুন") + '">+ যোগ করুন</button>';
+        esc(name + " কার্টে যোগ করুন") + '">' + PLUS_ICON + '<span>যোগ করুন</span></button>';
     } else {
       /* কার্টে থাকলে মেনুর আইটেমের মতোই − সংখ্যা + স্টেপার */
       box.innerHTML = '<div class="stepper">' +
-        '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(name + " একটি কমান") + '">−</button>' +
+        '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(name + " একটি কমান") + '">' + MINUS_ICON + '</button>' +
         '<span class="qty" aria-label="পরিমাণ">' + bn(qty) + '</span>' +
-        '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(name + " একটি বাড়ান") + '">+</button></div>';
+        '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(name + " একটি বাড়ান") + '">' + PLUS_ICON + '</button></div>';
     }
   });
 }
@@ -2587,6 +2675,135 @@ function startPopularAutoSwipe(){
 var cart = {};            /* id -> qty */
 var mode = "delivery";    /* শুধু হোম ডেলিভারি */
 var selectedAreaId = "";
+
+/* ================= কার্টের খসড়া ফোনে সেভ =================
+   কার্ট, এরিয়া, নাম, ফোন, ঠিকানা আর নোট লেখার সঙ্গে সঙ্গে এই
+   ফোনেই সেভ থাকে। পেজ রিফ্রেশ, ব্রাউজার বন্ধ বা Facebook থেকে
+   বের হয়ে আবার এলেও কার্ট আর লেখা তথ্য ফিরে আসে। সফল অর্ডারের
+   পর খসড়া মুছে যায়, কার্ট খালি থাকে। নাম ঠিকানা আগের মতোই
+   pfCustomer-এও সেভ থাকে, খসড়া তার উপরে শেষ লেখাটাই রাখে। */
+var CART_DRAFT_KEY = "pfCartDraft";
+/* চলমান অর্ডার চেষ্টার গোপন পরিচয়: নেট সমস্যায় উত্তর না পেয়ে
+   আবার পাঠালে একই পরিচয় যায়, সার্ভার দ্বিতীয় অর্ডার বানায় না।
+   কার্ট বা তথ্য বদলালে নতুন পরিচয় হয়, সফল হলে মুছে যায়। */
+var pendingOrderAttempt = null;
+function draftFieldValue(id){
+  var el = $(id);
+  return el ? String(el.value || "") : "";
+}
+function saveCartDraft(){
+  try{
+    var savedCart = {};
+    Object.keys(cart).forEach(function(id){
+      var q = Math.floor(+cart[id]);
+      if(isFinite(q) && q > 0) savedCart[id] = Math.min(q, 99);
+    });
+    var draft = {
+      v: 1,
+      cart: savedCart,
+      areaId: selectedAreaId ||
+        (typeof pendingSavedAreaId !== "undefined" ? pendingSavedAreaId : "") || "",
+      areaText: draftFieldValue("areaSearch"),
+      name: draftFieldValue("inName"),
+      phone: draftFieldValue("inPhone"),
+      address: draftFieldValue("inAddr"),
+      note: draftFieldValue("inNote"),
+      attempt: pendingOrderAttempt,
+      savedAt: Date.now()
+    };
+    var hasAny = Object.keys(savedCart).length > 0 || draft.areaId ||
+      draft.areaText.trim() || draft.name.trim() || draft.phone.trim() ||
+      draft.address.trim() || draft.note.trim() || pendingOrderAttempt;
+    if(!hasAny) localStorage.removeItem(CART_DRAFT_KEY);
+    else localStorage.setItem(CART_DRAFT_KEY, JSON.stringify(draft));
+  }catch(e){}
+}
+function clearCartDraft(){
+  pendingOrderAttempt = null;
+  try{ localStorage.removeItem(CART_DRAFT_KEY); }catch(e){}
+}
+function restoreCartDraft(){
+  var draft = null;
+  try{ draft = JSON.parse(localStorage.getItem(CART_DRAFT_KEY) || "null"); }catch(e){}
+  if(!draft || typeof draft !== "object") return;
+  var restored = {};
+  if(draft.cart && typeof draft.cart === "object"){
+    Object.keys(draft.cart).slice(0, 100).forEach(function(id){
+      var q = Math.floor(+draft.cart[id]);
+      if(id && id.length <= 80 && isFinite(q) && q > 0){
+        restored[id] = Math.min(q, 99);
+      }
+    });
+  }
+  cart = restored;
+  /* খসড়ার লেখাই শেষ লেখা, আগের সেভ করা তথ্যের উপরে বসে।
+     ঘর খালি করে রাখলে খালিই ফিরবে, পুরনো তথ্য ফিরে আসবে না। */
+  if($("inName")) $("inName").value = String(draft.name || "").slice(0, 120);
+  if($("inPhone")) $("inPhone").value = String(draft.phone || "").slice(0, 30);
+  if($("inAddr")) $("inAddr").value = String(draft.address || "").slice(0, 500);
+  if($("inNote")) $("inNote").value = String(draft.note || "").slice(0, 500);
+  var areaId = String(draft.areaId || "").slice(0, 80);
+  if(areaId && areaById(areaId)){
+    selectedAreaId = areaId;
+    if(typeof pendingSavedAreaId !== "undefined") pendingSavedAreaId = "";
+  } else {
+    selectedAreaId = "";
+    if(typeof pendingSavedAreaId !== "undefined") pendingSavedAreaId = areaId;
+  }
+  if($("areaSearch")){
+    var label = selectedAreaId ? selectedAreaLabel() : "";
+    $("areaSearch").value = label || String(draft.areaText || "").slice(0, 200);
+    if($("areaClear")){
+      $("areaClear").style.display = $("areaSearch").value ? "flex" : "none";
+    }
+  }
+  var a = draft.attempt;
+  if(a && typeof a === "object" &&
+     /^[A-Za-z0-9_-]{16,80}$/.test(String(a.id || "")) &&
+     typeof a.fingerprint === "string" && a.fingerprint.length <= 4000){
+    var num = Math.floor(+a.orderNumber);
+    pendingOrderAttempt = {
+      id: String(a.id),
+      fingerprint: a.fingerprint,
+      orderNumber: isFinite(num) && num >= 1000 ? num : null,
+      firstSentAt: isFinite(+a.firstSentAt) && +a.firstSentAt > 0
+        ? +a.firstSentAt : 0
+    };
+  } else {
+    pendingOrderAttempt = null;
+  }
+}
+function newClientOrderId(){
+  try{
+    if(window.crypto && crypto.getRandomValues){
+      var bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      var hex = "";
+      bytes.forEach(function(b){
+        hex += (b < 16 ? "0" : "") + b.toString(16);
+      });
+      return "pf" + hex;
+    }
+  }catch(e){}
+  return "pf" + Date.now().toString(36) +
+    Math.floor(Math.random() * 1e9).toString(36) +
+    Math.floor(Math.random() * 1e9).toString(36);
+}
+/* একই কার্ট আর একই তথ্যে আবার পাঠালে আগের পরিচয়ই থাকে। দাম বা
+   চার্জ বদলালে পরিচয় বদলায় না, সার্ভারে আগের অর্ডার থাকলে তার
+   নম্বর আর মোটই ফিরে আসে। */
+function orderAttemptFor(fingerprint){
+  if(pendingOrderAttempt && pendingOrderAttempt.fingerprint === fingerprint){
+    return pendingOrderAttempt;
+  }
+  pendingOrderAttempt = {
+    id: newClientOrderId(),
+    fingerprint: fingerprint,
+    orderNumber: null,
+    firstSentAt: 0
+  };
+  return pendingOrderAttempt;
+}
 
 /* ================= কুপন ও অর্ডার নম্বর ================= */
 var coupon = { code:"", status:"none", discount:0, type:"", value:0, freeDelivery:false };
@@ -2858,6 +3075,7 @@ function pruneCart(){
       delete cart[id];
     }
   });
+  if(removed.length && typeof saveCartDraft === "function") saveCartDraft();
   return removed;
 }
 function cartCount(){ var c=0; for(var k in cart) c+=cart[k]; return c; }
@@ -3041,20 +3259,20 @@ function renderAction(id){
       /* কম্বোতে জনপ্রিয় কার্ডের মতোই পিল বাটন, ট্রেন্ডিং হলে
          বাটনের ভেতরে লাল ঢেউয়ের বৃত্ত আর লেবেল আগের নিয়মে */
       box.innerHTML = isTrending(it)
-        ? '<button type="button" class="pop-add is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার"><span class="wave-badge" aria-hidden="true">+</span>যোগ করুন</button>'
-        : '<button type="button" class="pop-add" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+ যোগ করুন</button>';
+        ? '<button type="button" class="pop-add is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার"><span class="wave-badge" aria-hidden="true">' + PLUS_ICON + '</span><span>যোগ করুন</span></button>'
+        : '<button type="button" class="pop-add" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">' + PLUS_ICON + '<span>যোগ করুন</span></button>';
     } else {
       box.innerHTML = isTrending(it)
-        ? '<button type="button" class="add-btn is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার">+</button>'
-        : '<button type="button" class="add-btn" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">+</button>';
+        ? '<button type="button" class="add-btn is-trending" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন, ট্রেন্ডিং খাবার">' + PLUS_ICON + '</button>'
+        : '<button type="button" class="add-btn" data-add="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্টে যোগ করুন">' + PLUS_ICON + '</button>';
     }
   } else {
     card.classList.add("in-cart");
     if(lt) lt.textContent = "কার্টে " + bn(qty) + "টি = " + taka(it.price * qty);
     box.innerHTML = '<div class="stepper">' +
-      '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি কমান">−</button>' +
+      '<button type="button" data-dec="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি কমান">' + MINUS_ICON + '</button>' +
       '<span class="qty" aria-label="পরিমাণ">' + bn(qty) + '</span>' +
-      '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি বাড়ান">+</button></div>';
+      '<button type="button" data-inc="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি বাড়ান">' + PLUS_ICON + '</button></div>';
   }
 }
 
@@ -3065,6 +3283,7 @@ function setQty(id, qty, pulse){
   if(qty < (cart[id] || 0) && id === closedPopupItemId &&
      Date.now() - closedPopupClosedAt < 1500) return;
   if(qty <= 0) delete cart[id]; else cart[id] = Math.min(qty, 99);
+  saveCartDraft();
   /* প্রথম খাবার কার্টে উঠলেই অর্ডার নম্বর আগেভাগে নেওয়া শুরু */
   if(qty > 0 && typeof maybePrefetchOrderNumber === "function") maybePrefetchOrderNumber();
   renderAction(id);
@@ -3410,6 +3629,7 @@ function syncScrollLock(){
     $("orderNotFoundOverlay").classList.contains("open") ||
     $("sendingOverlay").classList.contains("open") ||
     $("minOrderOverlay").classList.contains("open") ||
+    $("phoneConfirmOverlay").classList.contains("open") ||
     $("closedPopup").classList.contains("open");
   if(locked && scrollLockY === null){
     scrollLockY = window.scrollY || window.pageYOffset || 0;
@@ -3447,6 +3667,39 @@ function closeMinOrderPopup(){
   $("minOrderOverlay").classList.remove("open");
   syncScrollLock();
 }
+/* ফোন নম্বর নিশ্চিতকরণ: অর্ডার পাঠানোর ঠিক আগে নম্বরটা বড় করে
+   দেখানো হয়, যাতে একটা সংখ্যা ভুল থাকলে কাস্টমার নিজেই ধরে
+   ঠিক করতে পারেন। ঠিক আছে চাপলেই কেবল অর্ডার এগোয়, বদলাব
+   চাপলে নম্বরের ঘরে ফিরে যাওয়া যায়। নিশ্চিত করা নম্বরটা একবার
+   ব্যবহারের পরই মুছে যায়, পরের অর্ডারে আবার জিজ্ঞেস করা হয়। */
+var phoneConfirmedFor = "";
+var pendingPhoneConfirm = "";
+function showPhoneConfirm(phone){
+  pendingPhoneConfirm = phone;
+  $("phoneConfirmNumber").textContent = bn(phone);
+  $("phoneConfirmOverlay").classList.add("open");
+  syncScrollLock();
+  $("phoneConfirmOkBtn").focus({ preventScroll:true });
+}
+function closePhoneConfirm(){
+  pendingPhoneConfirm = "";
+  $("phoneConfirmOverlay").classList.remove("open");
+  syncScrollLock();
+}
+function backToPhoneField(){
+  phoneConfirmedFor = "";
+  closePhoneConfirm();
+  var el = $("inPhone");
+  var body = drawer.querySelector(".drawer-body");
+  if(body && el){
+    var y = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 70;
+    body.scrollTo({ top: Math.max(0, y), behavior:"smooth" });
+  }
+  if(el){
+    el.focus({ preventScroll:true });
+    try{ el.select(); }catch(e){}
+  }
+}
 function tryOpenDrawer(){
   if(minOrderShortfall() > 0){ showMinOrderPopup(); return; }
   openDrawer();
@@ -3474,6 +3727,9 @@ window.addEventListener("pageshow", function(){
   $("riderOverlay").classList.remove("open");
   $("orderNotFoundOverlay").classList.remove("open");
   $("minOrderOverlay").classList.remove("open");
+  $("phoneConfirmOverlay").classList.remove("open");
+  pendingPhoneConfirm = "";
+  phoneConfirmedFor = "";
   syncScrollLock();
 });
 $("openCart").addEventListener("click", tryOpenDrawer);
@@ -3490,8 +3746,33 @@ $("minOrderAddBtn").addEventListener("click", function(){
 });
 $("closeCart").addEventListener("click", closeDrawer);
 overlay.addEventListener("click", closeDrawer);
+$("phoneConfirmChangeBtn").addEventListener("click", function(e){
+  e.stopPropagation();
+  backToPhoneField();
+});
+$("phoneConfirmOkBtn").addEventListener("click", function(e){
+  e.stopPropagation();
+  if(!$("phoneConfirmOverlay").classList.contains("open") || !pendingPhoneConfirm) return;
+  if($("orderBtn").disabled){
+    /* পপআপ খোলা থাকতে ডেলিভারি বন্ধ বা কার্ট খালি হয়ে গেলে
+       নিশ্চিতকরণ জমিয়ে রাখা হয় না, পরেরবার আবার জিজ্ঞেস হবে */
+    phoneConfirmedFor = "";
+    closePhoneConfirm();
+    toast("এখন অর্ডার করা যাচ্ছে না, কার্ট দেখে আবার চেষ্টা করুন।");
+    return;
+  }
+  phoneConfirmedFor = pendingPhoneConfirm;
+  closePhoneConfirm();
+  /* নিশ্চিত হলেই আগের অর্ডার ফ্লো আবার শুরু হয়, এবার গেট পেরিয়ে
+     সরাসরি মেনু যাচাই আর পাঠানোর অ্যানিমেশনে যাবে */
+  $("orderBtn").click();
+});
+$("phoneConfirmOverlay").addEventListener("click", function(e){
+  if(e.target === $("phoneConfirmOverlay")) backToPhoneField();
+});
 document.addEventListener("keydown", function(e){
-  if(e.key === "Escape" && $("minOrderOverlay").classList.contains("open")) closeMinOrderPopup();
+  if(e.key === "Escape" && $("phoneConfirmOverlay").classList.contains("open")) backToPhoneField();
+  else if(e.key === "Escape" && $("minOrderOverlay").classList.contains("open")) closeMinOrderPopup();
   else if(e.key === "Escape" && drawer.classList.contains("open")) closeDrawer();
 });
 
@@ -3510,9 +3791,9 @@ function renderDrawer(){
         '<div class="name">' + esc(it.name) + '</div>' +
         '<div class="unit">' + esc(catById(it.cat).title) + ' · ' + taka(it.price) + ' করে</div></div>' +
         '<div class="mini-stepper">' +
-          '<button type="button" data-cdec="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি কমান">−</button>' +
+          '<button type="button" data-cdec="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি কমান">' + MINUS_ICON + '</button>' +
           '<span class="qty">' + bn(q) + '</span>' +
-          '<button type="button" data-cinc="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি বাড়ান">+</button>' +
+          '<button type="button" data-cinc="' + esc(id) + '" aria-label="' + esc(it.name) + ' একটি বাড়ান">' + PLUS_ICON + '</button>' +
         '</div>' +
         '<div class="lt">' + taka(it.price * q) + '</div>' +
         '<button type="button" class="remove-btn" data-remove="' + esc(id) + '" aria-label="' + esc(it.name) + ' কার্ট থেকে সরান">' +
@@ -3547,6 +3828,8 @@ function renderDrawer(){
     var cc = $("clearCart");
     if(cc) cc.addEventListener("click", function(){
       var old = Object.keys(cart); cart = {};
+      pendingOrderAttempt = null;
+      saveCartDraft();
       old.forEach(renderAction); syncPopularButtons(); renderCartBar(false); renderDrawer(); scheduleCouponRecheck();
     });
   }
@@ -3605,7 +3888,8 @@ function setSuccessSign(name){
 function syncAreaInput(){
   var input = $("areaSearch");
   var label = selectedAreaLabel();
-  if(label || document.activeElement !== input) input.value = label;
+  if(label) input.value = label;
+  else if(document.activeElement !== input && !pendingSavedAreaId) input.value = "";
   $("areaClear").style.display = input.value ? "flex" : "none";
 }
 function setAreaListOpen(open){
@@ -3660,10 +3944,12 @@ document.querySelector(".area-picker").addEventListener("click", function(e){
 });
 $("areaSearch").addEventListener("input", function(){
   if(selectedAreaId && this.value.trim() !== selectedAreaLabel()) selectedAreaId = "";
+  if(this.value.trim() !== selectedAreaLabel()) pendingSavedAreaId = "";
   $("areaClear").style.display = this.value ? "flex" : "none";
   renderAreaList();
   setAreaListOpen(true);
   updateAreaInfo();
+  saveCartDraft();
 });
 $("areaSearch").addEventListener("keydown", function(e){
   if(e.key === "Escape") setAreaListOpen(false);
@@ -3672,19 +3958,23 @@ $("areaList").addEventListener("click", function(e){
   var btn = e.target.closest("[data-area-pick]");
   if(!btn) return;
   selectedAreaId = btn.dataset.areaPick;
+  pendingSavedAreaId = "";
   $("fArea").classList.remove("invalid");
   setAreaListOpen(false);
   syncAreaInput();
   renderAreaList();
   updateAreaInfo();
+  saveCartDraft();
 });
 $("areaClear").addEventListener("click", function(){
   selectedAreaId = "";
+  pendingSavedAreaId = "";
   $("areaSearch").value = "";
   $("areaClear").style.display = "none";
   openAreaList(true);
   $("areaSearch").focus({ preventScroll:true });
   updateAreaInfo();
+  saveCartDraft();
 });
 document.addEventListener("click", function(e){
   if(!e.target.closest("#fArea")) setAreaListOpen(false);
@@ -4148,7 +4438,7 @@ function applyRecoveredOrderNumber(placedAt, num){
    order_number_lookup এ ফোন, মোট ও পাঠানোর সময় মিলিয়ে তবেই
    সফল। যাচাই না হলে null, কার্ট অক্ষত রেখে আবার চেষ্টা বা
    WhatsApp। */
-function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
+function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb, clientOrderId){
   /* যাচাইয়ের ডাকগুলো একটার উত্তরের অপেক্ষা না করে ধাপে ধাপে
      পাশাপাশি শুরু হয়। আগে একটা ডাক lock-এর পেছনে আটকে থাকলে
      পরের চেষ্টাও তার পেছনে দাঁড়াত, মোট 13 থেকে 14 সেকেন্ড লাগত।
@@ -4167,15 +4457,17 @@ function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
   var postSettledAt = 0;
   var statusMissAfterSettle = false;
   var lookupMissAfterSettle = false;
-  function finish(num){
+  var attemptMissAfterSettle = false;
+  function finish(num, serverTotal){
     if(done) return;
     done = true;
-    cb(num);
+    cb(num, serverTotal);
   }
   function maybeFail(){
     if(done) return;
     if(postSettledAt && lookupMissAfterSettle &&
        (orderNumber == null || statusMissAfterSettle) &&
+       (!clientOrderId || attemptMissAfterSettle) &&
        Date.now() - postSettledAt >= 1500){
       finish(null);
       return;
@@ -4190,17 +4482,31 @@ function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
       pending--;
       if(postSettledAt && startedAt >= postSettledAt){
         if(type === "status") statusMissAfterSettle = true;
+        else if(type === "attempt") attemptMissAfterSettle = true;
         else lookupMissAfterSettle = true;
       }
       maybeFail();
     }
-    if(type === "status"){
+    if(type === "attempt"){
+      /* গোপন পরিচয়ে যাচাই: আগের চেষ্টায় অর্ডার জমা হয়ে থাকলে
+         আবার পাঠানোতেও আগের নম্বর আর মোটই ফিরে আসে */
+      lastOrderJsonp(API_URL + "?action=order_attempt_check&clientOrderId=" +
+        encodeURIComponent(clientOrderId) + "&phone=" +
+        encodeURIComponent(phone), function(data){
+        var n = data && data.ok === true && data.found === true
+          ? Number(data.orderNumber) : NaN;
+        if(isFinite(n) && Math.floor(n) === n && n >= 1000){
+          pending--;
+          finish(n, isFinite(data.total) ? +data.total : null);
+        } else miss();
+      }, 6000);
+    } else if(type === "status"){
       lastOrderJsonp(API_URL + "?action=order_status_check&orderNumber=" +
         encodeURIComponent(orderNumber) + "&phone=" +
         encodeURIComponent(phone), function(data){
         if(data && data.ok === true && data.found === true){
           pending--;
-          finish(orderNumber);
+          finish(orderNumber, isFinite(data.total) ? +data.total : null);
         } else miss();
       }, 6000);
     } else {
@@ -4219,6 +4525,7 @@ function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
     }
   }
   function typeFor(i){
+    if(clientOrderId && i % 2 === 0) return "attempt";
     if(orderNumber == null) return "lookup";
     /* প্রথমে status, মাঝে মাঝে lookup: নম্বর বদলে গেলে বা মোট
        আলাদা হলে দুই পথের একটায় মিলবেই */
@@ -4234,11 +4541,16 @@ function verifyPlacedOrder(orderNumber, phone, total, sentAt, cb){
     postSettled: function(){
       if(done || postSettledAt) return;
       postSettledAt = Date.now();
-      timersLeft += 2;
+      timersLeft += 3;
+      setTimeout(function(){
+        timersLeft--;
+        attempt(clientOrderId ? "attempt"
+          : (orderNumber != null ? "status" : "lookup"));
+      }, 0);
       setTimeout(function(){
         timersLeft--;
         attempt(orderNumber != null ? "status" : "lookup");
-      }, 0);
+      }, 350);
       setTimeout(function(){
         timersLeft--;
         attempt("lookup");
@@ -4302,9 +4614,11 @@ function markInvalid(fieldId, bad){
   $(fieldId).classList.toggle("invalid", bad);
   return !bad;
 }
-["inName","inPhone","inAddr"].forEach(function(id){
+["inName","inPhone","inAddr","inNote"].forEach(function(id){
   $(id).addEventListener("input", function(){
+    if(id === "inPhone") phoneConfirmedFor = "";
     this.closest(".field").classList.remove("invalid");
+    saveCartDraft();
     maybePrefetchOrderNumber();
   });
 });
@@ -4321,6 +4635,7 @@ function goHome(){
   }
   var oldIds = Object.keys(cart);
   cart = {};
+  clearCartDraft();
   oldIds.forEach(renderAction);
   syncPopularButtons();
   resetCoupon(true);
@@ -4419,6 +4734,17 @@ $("orderBtn").addEventListener("click", function(){
     return;
   }
 
+  /* সব যাচাই পাস হলেই নম্বর নিশ্চিতকরণ: এই নম্বরটা কাস্টমার
+     এখনো নিশ্চিত না করে থাকলে গ্লাস পপআপে বড় করে দেখিয়ে
+     থামা হয়। ঠিক আছে চাপলে পপআপ থেকে এই হ্যান্ডলার আবার
+     চলে, তখন নিশ্চিত নম্বর মিলে গেট পেরিয়ে অর্ডার এগোয়।
+     নিশ্চিতকরণ একবারই কাজ করে, ব্যবহারের সঙ্গে সঙ্গে মুছে যায়। */
+  if(phoneConfirmedFor !== phone){
+    showPhoneConfirm(phone);
+    return;
+  }
+  phoneConfirmedFor = "";
+
   ordering = true;
   var btn0 = $("orderBtn");
   btn0.disabled = true;
@@ -4471,7 +4797,21 @@ $("orderBtn").addEventListener("click", function(){
     successAreaName = successVillageName();
     $("orderBtnText").textContent = "অর্ডার পাঠানো হচ্ছে…";
     showSendingOverlay();
-  obtainOrderNumber(function(orderNumber){
+  /* একই কার্ট আর একই তথ্যে আবার পাঠালে আগের গোপন পরিচয় আর
+     আগের রিজার্ভ নম্বরই যাবে, সার্ভার দ্বিতীয় অর্ডার বানাবে না */
+  var attemptFingerprint = JSON.stringify([
+    name, phone, addr, note, selectedAreaId, couponCodeForOrder(),
+    Object.keys(cart).sort().map(function(id){ return id + ":" + cart[id]; })
+  ]);
+  var attempt = orderAttemptFor(attemptFingerprint);
+  function obtainForAttempt(cb){
+    if(attempt.orderNumber != null){ cb(attempt.orderNumber); return; }
+    obtainOrderNumber(cb);
+  }
+  obtainForAttempt(function(orderNumber){
+  attempt.orderNumber = orderNumber;
+  if(!attempt.firstSentAt) attempt.firstSentAt = Date.now();
+  saveCartDraft();
   var sub = cartTotal();
   var discount = couponDiscount(sub);
   var orderItemsSnapshot = Object.keys(cart).map(function(id){
@@ -4518,6 +4858,7 @@ $("orderBtn").addEventListener("click", function(){
     areaId: "",
     couponCode: couponCode,
     orderNumber: orderNumber,
+    clientOrderId: attempt.id,
     items: Object.keys(cart).map(function(id){ return { id:id, qty:cart[id] }; }),
     website: ""
   };
@@ -4551,7 +4892,8 @@ $("orderBtn").addEventListener("click", function(){
   /* যাচাই POST-এর পাশাপাশি ধাপে ধাপে চলে, backend-এ lock ছাড়া
      পড়ে বলে POST-এর পেছনে আটকায় না। যাচাই না হলে কার্ট অক্ষত,
      আবার চেষ্টা বা WhatsApp। */
-  verifier = verifyPlacedOrder(orderNumber, phone, orderGrandTotal, orderSentAt, function(verifiedNumber){
+  verifier = verifyPlacedOrder(orderNumber, phone, orderGrandTotal,
+    attempt.firstSentAt || orderSentAt, function(verifiedNumber, serverTotal){
     if(verifiedNumber == null){
       finishOrder();
       hideSendingOverlay();
@@ -4560,13 +4902,18 @@ $("orderBtn").addEventListener("click", function(){
       $("orderError").classList.add("show");
       toast(postFailed ? "অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।" :
         "অর্ডার নিশ্চিত করা যায়নি। আবার চেষ্টা করুন বা WhatsApp এ পাঠান।");
-      maybePrefetchOrderNumber();
+      /* পরিচয়টা খসড়ায় থেকে যায়: আবার পাঠালে একই পরিচয় যাবে,
+         আগের অর্ডার জমা হয়ে থাকলে সার্ভার সেটাই ফেরত দেবে */
+      saveCartDraft();
       return;
     }
     orderNumber = verifiedNumber;
+    /* আগের চেষ্টার অর্ডারই ফিরে এলে সার্ভারের মোটটাই আসল মোট */
+    if(isFinite(serverTotal) && serverTotal >= 0) orderGrandTotal = +serverTotal;
     saveCustomer(name, phone, addr, note);
     var oldIds = Object.keys(cart);
     cart = {};
+    clearCartDraft();
     oldIds.forEach(renderAction);
     syncPopularButtons();
     resetCoupon(true);
@@ -4607,7 +4954,7 @@ $("orderBtn").addEventListener("click", function(){
     void ov.offsetWidth;
     ov.classList.add("play");
     $("riderHome").focus({ preventScroll:true });
-  });
+  }, attempt.id);
   });
   }
   if(menuFresh) afterMenuCheck();
@@ -4887,8 +5234,9 @@ function loadMenuFromApi(doneCb){
 
 /* ================= শুরু ================= */
 applyBranding();
-renderMenu();
 restoreCustomer();
+restoreCartDraft();
+renderMenu();
 renderLastOrderBanner();
 checkLastOrderInBackground();
 maybeRecoverLastOrderNumber();
