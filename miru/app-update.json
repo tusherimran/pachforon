@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://raw.githubusercontent.com/tusherimran/pachforon/main/miru/Miru.apk",
-  "notes": "exes লিখলে এক্সেস আর exel লিখলে এক্সেল, মূল লেখা ও সাজেশন চিপ দুটোতেই। পুরনো সেভ করা এক্সএস/এক্সএল আর আসবে না।",
-  "versionCode": 120,
-  "versionName": "8.49"
+  "notes": "exel লিখলে এক্সেল আর exes লিখলে এক্সেস। মাঝপথে শব্দ ভেঙে এক্সএল/এক্সএস হওয়ার আসল কারণ ঠিক করা হয়েছে।",
+  "versionCode": 121,
+  "versionName": "8.50"
 }
