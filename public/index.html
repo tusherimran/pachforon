@@ -1489,12 +1489,12 @@ function localImageUrl(url){
 <div class="phone-confirm-overlay" id="phoneConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="phoneConfirmTitle" aria-describedby="phoneConfirmNumber phoneConfirmSub">
  <div class="phone-confirm-card">
   <div class="phone-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
-  <h2 class="phone-confirm-title" id="phoneConfirmTitle">এই নম্বরেই কল যাবে তো?</h2>
+  <h2 class="phone-confirm-title" id="phoneConfirmTitle">এই নাম্বারেই কল যাবে তো?</h2>
   <p class="phone-confirm-number" id="phoneConfirmNumber"></p>
   <p class="phone-confirm-sub" id="phoneConfirmSub">একটা সংখ্যা ভুল হলে আমরা ফোনে পাব না।</p>
   <div class="phone-confirm-actions">
-   <button class="phone-confirm-change" id="phoneConfirmChangeBtn" type="button">বদলাব</button>
-   <button class="phone-confirm-ok" id="phoneConfirmOkBtn" type="button">নম্বর ঠিক আছে</button>
+   <button class="phone-confirm-change" id="phoneConfirmChangeBtn" type="button">এডিট</button>
+   <button class="phone-confirm-ok" id="phoneConfirmOkBtn" type="button">নাম্বার ঠিক আছে</button>
   </div>
  </div>
 </div>
@@ -2295,7 +2295,16 @@ function updateFoodEmoji(item){
   }
   return match(name) || match(category) || "🍽️";
 }
-function buildUpdateMessage(orderNumber, items, total, area){
+/* মেসেজে শুধু এরিয়া নয়, বাসার ঠিকানাসহ পুরোটা যাবে,
+   যেমন কলেজ রোড, তলাগ্রাম। ঠিকানায় এরিয়ার নাম আগে থেকেই
+   থাকলে দুইবার বসবে না। */
+function fullAddressText(addr, area){
+  var a = String(addr == null ? "" : addr).trim();
+  var ar = String(area == null ? "" : area).trim();
+  if(a && ar && a.indexOf(ar) === -1) return a + ", " + ar;
+  return a || ar;
+}
+function buildUpdateMessage(orderNumber, items, total, addressText){
   var sections = [];
   var header = ["আসসালামু আলাইকুম,"];
   if(orderNumber != null && String(orderNumber).trim() !== ""){
@@ -2313,8 +2322,8 @@ function buildUpdateMessage(orderNumber, items, total, area){
   if(total != null) foodLines.push("💰 মোট: " + updateMessageText(total) + " টাকা");
   if(foodLines.length) sections.push(foodLines.join("\n"));
 
-  var areaText = updateMessageText(area);
-  if(areaText) sections.push("🏠 " + areaText);
+  var addrText = updateMessageText(addressText);
+  if(addrText) sections.push("🏠 " + addrText);
   sections.push("অর্ডারটির আপডেট জানতে চাচ্ছি।");
   return sections.join("\n\n");
 }
@@ -4074,6 +4083,7 @@ function saveLastOrder(data){
       items: data.items || [],
       total: data.total,
       area: data.area || "",
+      address: data.address || "",
       village: data.village || "",
       message: data.message || "",
       ended: !!data.ended,
@@ -4097,14 +4107,31 @@ function loadLastOrder(){
     return { name:String(it.name), qty:+it.qty || 1, category:String(it.category || "") };
   }) : [];
   var total = isFinite(+saved.total) ? +saved.total : null;
+  var address = String(saved.address || "");
+  if(!address){
+    /* আগের অর্ডারে ঠিকানা সেভ ছিল না, শুধু এরিয়া যেত মেসেজে।
+       একই ফোনের সেভ করা ঠিকানা থাকলে সেটাই পুরো ঠিকানা। */
+    try{
+      var cust = JSON.parse(localStorage.getItem("pfCustomer") || "null");
+      if(cust && cust.address &&
+         String(cust.phone || "").replace(/\D/g, "") ===
+           String(saved.phone || "").replace(/\D/g, "")){
+        address = String(cust.address);
+      }
+    }catch(e){}
+  }
   var message = String(saved.message || "");
-  if(!message) message = buildUpdateMessage(num, items, total, String(saved.area || ""));
+  if(!message || (address && message.indexOf(address) === -1)){
+    message = buildUpdateMessage(num, items, total,
+      fullAddressText(address, String(saved.area || "")));
+  }
   return {
     orderNumber: num != null ? String(num).trim() : null,
     phone: String(saved.phone || ""),
     items: items,
     total: total,
     area: String(saved.area || ""),
+    address: address,
     village: String(saved.village || ""),
     message: message,
     ended: !!saved.ended,
@@ -4289,13 +4316,14 @@ function applyEditedOrderFromStatus(placedAt, orderNumber, data){
 
   var message = buildUpdateMessage(
     current.orderNumber != null ? current.orderNumber : orderNumber,
-    items, total, area);
+    items, total, fullAddressText(current.address, area));
   var updated = {
     orderNumber: current.orderNumber,
     phone: current.phone,
     items: items,
     total: total,
     area: area,
+    address: current.address || "",
     village: current.village,
     message: message,
     ended: current.ended,
@@ -4433,13 +4461,14 @@ $("lastOrderBanner").addEventListener("click", openLastOrder);
 function applyRecoveredOrderNumber(placedAt, num){
   var last = loadLastOrder();
   if(!last || last.placedAt !== placedAt || last.orderNumber != null) return false;
-  var message = buildUpdateMessage(num, last.items, last.total, last.area);
+  var message = buildUpdateMessage(num, last.items, last.total, fullAddressText(last.address, last.area));
   saveLastOrder({
     orderNumber: num,
     phone: last.phone,
     items: last.items,
     total: last.total,
     area: last.area,
+    address: last.address || "",
     village: last.village,
     message: message,
     placedAt: last.placedAt
@@ -4844,6 +4873,7 @@ $("orderBtn").addEventListener("click", function(){
     return { name:item.name, qty:cart[id], category:catById(item.cat).title };
   });
   var orderMessageArea = successAreaName;
+  var orderMessageAddress = fullAddressText(addr, successAreaName);
   var orderGrandTotal = Math.max(0, sub - discount + di.charge);
   var couponCode = couponCodeForOrder();
   var lines = [];
@@ -4951,7 +4981,7 @@ $("orderBtn").addEventListener("click", function(){
     $("successCode").textContent = orderNumber != null ? "#" + bn(orderNumber) : "";
     $("successCodeBox").style.display = orderNumber != null ? "" : "none";
     var cm = $("copyMsg"); cm.textContent = ""; cm.classList.remove("show");
-    lastOrderMessage = buildUpdateMessage(orderNumber, orderItemsSnapshot, orderGrandTotal, orderMessageArea);
+    lastOrderMessage = buildUpdateMessage(orderNumber, orderItemsSnapshot, orderGrandTotal, orderMessageAddress);
     $("successWaBtn").href = "https://wa.me/" + S.whatsapp + "?text=" + encodeURIComponent(lastOrderMessage);
     $("successFbBtn").href = "https://m.me/61586283500347?text=" + encodeURIComponent(lastOrderMessage);
     successFromBanner = false;
@@ -4961,6 +4991,7 @@ $("orderBtn").addEventListener("click", function(){
       items: orderItemsSnapshot,
       total: orderGrandTotal,
       area: orderMessageArea,
+      address: addr,
       village: successAreaName,
       message: lastOrderMessage
     });
