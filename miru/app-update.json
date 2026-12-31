@@ -1,1 +1,6 @@
-{"apkUrl": "https://raw.githubusercontent.com/tusherimran/pachforon/main/miru/Miru.apk", "notes": "কীবোর্ডের উচ্চতা এখন letters আর ?123 প্যানেলে সমান থাকবে, বড় ছোট হবে না। ?123 প্যানেলে স্ল্যাশ / আছে, চেপে ধরে রাখলে ব্যাকস্ল্যাশ।", "versionCode": 117, "versionName": "8.46"}
+{
+  "apkUrl": "https://raw.githubusercontent.com/tusherimran/pachforon/main/miru/Miru.apk",
+  "notes": "exel লিখলে এখন এক্সেল আর exes লিখলে এক্সেস আসবে, পুরনো সেভ করা বানান আর আটকাতে পারবে না। অ্যাপের ভার্সন লেখাও ঠিক করা হয়েছে।",
+  "versionCode": 119,
+  "versionName": "8.48"
+}
