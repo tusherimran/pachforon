@@ -772,8 +772,8 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 /* বক্সের ডানদিকে ডাউনওয়ার্ড মার্ক: বোঝা যায় ক্লিক করলেই
    এরিয়া লিস্ট আসবে। লিস্ট খুললে মার্কটা উল্টে উপরের দিকে হবে। */
 .area-chevron{
-  position:absolute;right:16px;top:50%;transform:translateY(-50%);
-  width:22px;height:22px;color:var(--orange);pointer-events:none;
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;color:var(--orange);background:transparent;border:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   transition:transform .2s ease;
 }
@@ -1376,14 +1376,6 @@ function localImageUrl(url){
     <h3 class="form-title">কার্টের খাবার</h3>
     <div id="cartItems"></div>
 
-    <div class="coupon-box" id="couponBox">
-      <label for="couponInput">কুপন কোড</label>
-      <div class="coupon-row">
-        <input id="couponInput" type="text" placeholder="কুপন কোড লিখুন" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="কুপন কোড">
-        <button type="button" id="couponBtn">প্রয়োগ করুন</button>
-      </div>
-      <p class="coupon-msg" id="couponMsg" role="status" aria-live="polite"></p>
-    </div>
     </section>
     <section class="drawer-step" id="stepInfo">
     <h3 class="form-title">অর্ডারের তথ্য</h3>
@@ -1394,7 +1386,7 @@ function localImageUrl(url){
         <div class="area-picker">
           <input id="areaSearch" type="text" readonly placeholder="ডেলিভারি এরিয়া সিলেক্ট করুন" autocomplete="off" aria-label="ডেলিভারি এরিয়া সিলেক্ট করুন অথবা নাম লিখে খুঁজুন" aria-haspopup="listbox" aria-controls="areaList" aria-expanded="false">
           <button type="button" class="area-clear" id="areaClear" aria-label="বাছাই মুছুন">✕</button>
-          <span class="area-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"></polyline></svg></span>
+          <button type="button" class="area-chevron" id="areaChevron" aria-label="ডেলিভারি এরিয়ার তালিকা খুলুন বা বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"></polyline></svg></button>
         </div>
         <div class="area-list" id="areaList" role="listbox" aria-label="ডেলিভারি এরিয়ার তালিকা"></div>
         <p class="err">অনুগ্রহ করে তালিকা থেকে আপনার ডেলিভারি এরিয়া বাছুন।</p>
@@ -1419,6 +1411,14 @@ function localImageUrl(url){
         <textarea id="inNote" placeholder="যেমন: ঝাল কম দেবেন, পেঁয়াজ ছাড়া…"></textarea>
       </div>
     </form>
+    <div class="coupon-box" id="couponBox">
+      <label for="couponInput">কুপন কোড</label>
+      <div class="coupon-row">
+        <input id="couponInput" type="text" placeholder="কুপন কোড লিখুন" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="কুপন কোড">
+        <button type="button" id="couponBtn">প্রয়োগ করুন</button>
+      </div>
+      <p class="coupon-msg" id="couponMsg" role="status" aria-live="polite"></p>
+    </div>
     </section>
   </div>
   <div class="drawer-foot">
@@ -4025,6 +4025,16 @@ $("areaSearch").addEventListener("focus", function(){
    ডাউনওয়ার্ড মার্কের উপর ক্লিক করলেও। মুছুন বাটন আলাদা। */
 document.querySelector(".area-picker").addEventListener("click", function(e){
   if(e.target.closest("#areaClear")) return;
+  if(e.target.closest("#areaChevron")){
+    /* ত্রিভুজ আইকনে চাপ দিলে লিস্ট খুলবে, আবার চাপ দিলে বন্ধ হবে */
+    if($("areaList").classList.contains("open")){
+      setAreaListOpen(false);
+      $("areaSearch").blur();
+    } else {
+      openAreaList(true);
+    }
+    return;
+  }
   var wasOpen = $("areaList").classList.contains("open");
   if(wasOpen && !areaTyping && Date.now() - areaOpenedAt > 700){
     /* লিস্ট খোলা অবস্থায় বক্সে আবার চাপ দিলে নাম লিখে খোঁজা যাবে,
