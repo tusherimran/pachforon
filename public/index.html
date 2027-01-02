@@ -680,6 +680,11 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .drawer.open{transform:none;visibility:visible}
 .drawer-head{display:flex;align-items:center;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
 .drawer-head h2{margin:0;font-size:22px;flex:1}
+.drawer-back{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,122,0,.55);
+  background:rgba(255,122,0,.13);color:var(--orange);font-size:30px;line-height:1;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding-bottom:4px;cursor:pointer;
+}
 .close-btn{
   width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);
   color:var(--text);font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
@@ -1365,6 +1370,7 @@ function localImageUrl(url){
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="drawer-head">
+    <button class="drawer-back" id="drawerBackBtn" type="button" aria-label="কার্টের খাবারে ফিরুন" style="display:none">‹</button>
     <h2 id="drawerTitle">🛒 আপনার কার্ট</h2>
     <button class="close-btn" id="closeCart" type="button" aria-label="কার্ট বন্ধ করুন">✕</button>
   </div>
@@ -1437,7 +1443,6 @@ function localImageUrl(url){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
       <span id="orderBtnText">অর্ডার করুন</span>
     </button>
-    <button class="back-btn" id="backStepBtn" type="button" style="display:none">← কার্টের খাবার আবার দেখি</button>
     <p class="foot-hint" id="footHint" style="display:none">অর্ডার সরাসরি রেস্টুরেন্টে পৌঁছে যাবে, কনফার্ম করতে কল করা হবে।</p>
   </div>
 </aside>
@@ -3770,16 +3775,39 @@ function setDrawerStep(step){
   $("drawerTitle").textContent = drawerStep === 1 ? "🛒 আপনার কার্ট" : "🛒 অর্ডারের তথ্য";
   $("nextStepBtn").style.display = drawerStep === 1 ? "" : "none";
   $("orderBtn").style.display = drawerStep === 2 ? "" : "none";
-  $("backStepBtn").style.display = drawerStep === 2 ? "" : "none";
+  $("drawerBackBtn").style.display = drawerStep === 2 ? "" : "none";
   $("footHint").style.display = drawerStep === 2 ? "" : "none";
   var body = document.querySelector(".drawer-body");
   if(body) body.scrollTop = 0;
   if(drawerStep === 2 && typeof autoGrowAllTextareas === "function") autoGrowAllTextareas();
 }
+/* ফোনের ব্যাক বাটন: অর্ডারের তথ্য থেকে কার্টে, কার্ট থেকে মেনুতে ফিরবে।
+   ধাপ বদলালে history-তে একটা করে এন্ট্রি রাখা হয়, ব্যাক চাপলে সেটাই ফিরে আসে। */
+var pfHistDepth = 0;
+var pfSuppressPop = false;
+function pushDrawerHistory(step){
+  try{ history.pushState({ pfDrawer: step }, ""); pfHistDepth++; }catch(err){}
+}
+window.addEventListener("popstate", function(){
+  if(pfSuppressPop){ pfSuppressPop = false; return; }
+  if(!drawer.classList.contains("open")) return;
+  pfHistDepth = Math.max(0, pfHistDepth - 1);
+  if(drawerStep === 2) setDrawerStep(1);
+  else closeDrawerUi();
+});
+function goBackStep(){
+  if(pfHistDepth > 0) history.back();
+  else setDrawerStep(1);
+}
 function tryOpenDrawer(step){
   if(minOrderShortfall() > 0){ showMinOrderPopup(); return; }
+  var wasOpen = drawer.classList.contains("open");
   setDrawerStep(step);
   openDrawer();
+  if(!wasOpen){
+    pushDrawerHistory(1);
+    if(step === 2) pushDrawerHistory(2);
+  }
 }
 function openDrawer(){
   lastFocus = document.activeElement;
@@ -3793,12 +3821,21 @@ function openDrawer(){
   if(typeof loadMenuFromApi === "function") loadMenuFromApi();
   $("closeCart").focus({ preventScroll:true });
 }
-function closeDrawer(){
-  if(typeof ordering !== "undefined" && ordering) return;
+function closeDrawerUi(){
   drawer.classList.remove("open"); overlay.classList.remove("open");
   drawer.setAttribute("aria-hidden","true");
   syncScrollLock();
   if(lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll:true });
+}
+function closeDrawer(){
+  if(typeof ordering !== "undefined" && ordering) return;
+  closeDrawerUi();
+  if(pfHistDepth > 0){
+    var d = pfHistDepth;
+    pfHistDepth = 0;
+    pfSuppressPop = true;
+    try{ history.go(-d); }catch(err){ pfSuppressPop = false; }
+  }
 }
 /* WhatsApp থেকে ফিরে এলে (bfcache) রাইডার ওভারলে/স্ক্রল-লক আটকে থাকবে না */
 window.addEventListener("pageshow", function(){
@@ -3813,8 +3850,8 @@ window.addEventListener("pageshow", function(){
 /* অর্ডার করুন বাটনে সরাসরি অর্ডারের তথ্য, কার্ট আইকনে আগে খাবারের লিস্ট */
 $("openCart").addEventListener("click", function(){ tryOpenDrawer(2); });
 $("heroCartBtn").addEventListener("click", function(){ tryOpenDrawer(1); });
-$("nextStepBtn").addEventListener("click", function(){ setDrawerStep(2); });
-$("backStepBtn").addEventListener("click", function(){ setDrawerStep(1); });
+$("nextStepBtn").addEventListener("click", function(){ setDrawerStep(2); pushDrawerHistory(2); });
+$("drawerBackBtn").addEventListener("click", goBackStep);
 $("minOrderClose").addEventListener("click", closeMinOrderPopup);
 $("minOrderOverlay").addEventListener("click", function(e){
   if(e.target === $("minOrderOverlay")) closeMinOrderPopup();
