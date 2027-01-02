@@ -715,6 +715,16 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .note{font-size:14px;color:var(--faint);margin:8px 0 0;line-height:1.5}
 .clear-cart{background:none;border:0;color:var(--red);font-size:15px;font-weight:600;min-height:40px;padding:6px 2px}
 .form-title{font-size:19px;font-weight:700;margin:22px 0 10px}
+.drawer-steps{display:flex;align-items:center;gap:8px;margin:2px 0 16px}
+.drawer-steps .dot{width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.drawer-steps .dot.on{background:var(--orange);border-color:var(--orange);color:#241300}
+.drawer-steps .step-name{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.drawer-steps .step-name.on{color:var(--text)}
+.drawer-steps .step-bar{flex:1;height:2px;background:var(--line);border-radius:9px}
+.drawer-step{display:none}
+.drawer-step.active{display:block}
+.drawer-step .form-title{margin-top:2px}
+.back-btn{width:100%;min-height:50px;margin-top:9px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--text);font-size:15.5px;font-weight:700}
 .delivery-only{
   display:flex;align-items:center;gap:8px;min-height:52px;margin:0 0 14px;padding:12px 16px;
   border:1.5px solid var(--orange);border-radius:13px;background:var(--orange-soft);
@@ -1357,6 +1367,25 @@ function localImageUrl(url){
     <button class="close-btn" id="closeCart" type="button" aria-label="কার্ট বন্ধ করুন">✕</button>
   </div>
   <div class="drawer-body">
+    <div class="drawer-steps" aria-hidden="true">
+      <span class="dot on" id="stepDot1">1</span><span class="step-name on" id="stepName1">কার্ট</span>
+      <span class="step-bar"></span>
+      <span class="dot" id="stepDot2">2</span><span class="step-name" id="stepName2">অর্ডারের তথ্য</span>
+    </div>
+    <section class="drawer-step active" id="stepCart">
+    <h3 class="form-title">কার্টের খাবার</h3>
+    <div id="cartItems"></div>
+
+    <div class="coupon-box" id="couponBox">
+      <label for="couponInput">কুপন কোড</label>
+      <div class="coupon-row">
+        <input id="couponInput" type="text" placeholder="কুপন কোড লিখুন" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="কুপন কোড">
+        <button type="button" id="couponBtn">প্রয়োগ করুন</button>
+      </div>
+      <p class="coupon-msg" id="couponMsg" role="status" aria-live="polite"></p>
+    </div>
+    </section>
+    <section class="drawer-step" id="stepInfo">
     <h3 class="form-title">অর্ডারের তথ্য</h3>
     <p class="delivery-only">🛵 হোম ডেলিভারি</p>
     <form id="orderForm" novalidate>
@@ -1390,18 +1419,7 @@ function localImageUrl(url){
         <textarea id="inNote" placeholder="যেমন: ঝাল কম দেবেন, পেঁয়াজ ছাড়া…"></textarea>
       </div>
     </form>
-
-    <h3 class="form-title">অর্ডার ডিটেইলস</h3>
-    <div id="cartItems"></div>
-
-    <div class="coupon-box" id="couponBox">
-      <label for="couponInput">কুপন কোড</label>
-      <div class="coupon-row">
-        <input id="couponInput" type="text" placeholder="কুপন কোড লিখুন" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="কুপন কোড">
-        <button type="button" id="couponBtn">প্রয়োগ করুন</button>
-      </div>
-      <p class="coupon-msg" id="couponMsg" role="status" aria-live="polite"></p>
-    </div>
+    </section>
   </div>
   <div class="drawer-foot">
     <div id="cartSummary"></div>
@@ -1412,11 +1430,13 @@ function localImageUrl(url){
         WhatsApp এ অর্ডার পাঠান
       </a>
     </div>
-    <button class="order-btn" id="orderBtn" type="button" disabled>
+    <button class="order-btn" id="nextStepBtn" type="button">পরবর্তী ধাপ →</button>
+    <button class="order-btn" id="orderBtn" type="button" disabled style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
       <span id="orderBtnText">অর্ডার করুন</span>
     </button>
-    <p class="foot-hint">অর্ডার সরাসরি রেস্টুরেন্টে পৌঁছে যাবে, কনফার্ম করতে কল করা হবে।</p>
+    <button class="back-btn" id="backStepBtn" type="button" style="display:none">← কার্টের খাবার আবার দেখি</button>
+    <p class="foot-hint" id="footHint" style="display:none">অর্ডার সরাসরি রেস্টুরেন্টে পৌঁছে যাবে, কনফার্ম করতে কল করা হবে।</p>
   </div>
 </aside>
 
@@ -3733,8 +3753,27 @@ function backToPhoneField(){
     try{ el.select(); }catch(e){}
   }
 }
-function tryOpenDrawer(){
+var drawerStep = 1;
+function setDrawerStep(step){
+  drawerStep = step === 2 ? 2 : 1;
+  $("stepCart").classList.toggle("active", drawerStep === 1);
+  $("stepInfo").classList.toggle("active", drawerStep === 2);
+  $("stepDot1").classList.toggle("on", drawerStep === 1);
+  $("stepName1").classList.toggle("on", drawerStep === 1);
+  $("stepDot2").classList.toggle("on", drawerStep === 2);
+  $("stepName2").classList.toggle("on", drawerStep === 2);
+  $("drawerTitle").textContent = drawerStep === 1 ? "🛒 আপনার কার্ট" : "🛒 অর্ডারের তথ্য";
+  $("nextStepBtn").style.display = drawerStep === 1 ? "" : "none";
+  $("orderBtn").style.display = drawerStep === 2 ? "" : "none";
+  $("backStepBtn").style.display = drawerStep === 2 ? "" : "none";
+  $("footHint").style.display = drawerStep === 2 ? "" : "none";
+  var body = document.querySelector(".drawer-body");
+  if(body) body.scrollTop = 0;
+  if(drawerStep === 2 && typeof autoGrowAllTextareas === "function") autoGrowAllTextareas();
+}
+function tryOpenDrawer(step){
   if(minOrderShortfall() > 0){ showMinOrderPopup(); return; }
+  setDrawerStep(step);
   openDrawer();
 }
 function openDrawer(){
@@ -3766,8 +3805,11 @@ window.addEventListener("pageshow", function(){
   phoneConfirmedFor = "";
   syncScrollLock();
 });
-$("openCart").addEventListener("click", tryOpenDrawer);
-$("heroCartBtn").addEventListener("click", tryOpenDrawer);
+/* অর্ডার করুন বাটনে সরাসরি অর্ডারের তথ্য, কার্ট আইকনে আগে খাবারের লিস্ট */
+$("openCart").addEventListener("click", function(){ tryOpenDrawer(2); });
+$("heroCartBtn").addEventListener("click", function(){ tryOpenDrawer(1); });
+$("nextStepBtn").addEventListener("click", function(){ setDrawerStep(2); });
+$("backStepBtn").addEventListener("click", function(){ setDrawerStep(1); });
 $("minOrderClose").addEventListener("click", closeMinOrderPopup);
 $("minOrderOverlay").addEventListener("click", function(e){
   if(e.target === $("minOrderOverlay")) closeMinOrderPopup();
@@ -3869,6 +3911,7 @@ function renderDrawer(){
   }
   var btn = $("orderBtn");
   btn.disabled = ids.length === 0 || !orderAllowed();
+  $("nextStepBtn").disabled = ids.length === 0;
   if(!orderAllowed()) $("orderBtnText").textContent = "আজ ডেলিভারি বন্ধ";
   else if(!ordering) $("orderBtnText").textContent = "অর্ডার করুন";
   maybePrefetchOrderNumber();
