@@ -747,7 +747,7 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
   width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
   color:var(--text);font-size:16.5px;padding:12px 14px;min-height:52px;
 }
-.field textarea{min-height:76px;resize:vertical}
+.field textarea{min-height:76px;resize:none;overflow:hidden}
 .field input::placeholder,.field textarea::placeholder{color:var(--faint)}
 .field .err{display:none;color:var(--red);font-size:14.5px;font-weight:500;margin-top:5px}
 .field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--red)}
@@ -3741,6 +3741,7 @@ function openDrawer(){
   lastFocus = document.activeElement;
   drawer.classList.add("open"); overlay.classList.add("open");
   drawer.setAttribute("aria-hidden","false");
+  if(typeof autoGrowAllTextareas === "function") autoGrowAllTextareas();
   syncScrollLock();
   maybePrefetchOrderNumber();
   /* ঠিকানার পেজে ঢুকলেই পেছনে তাজা মেনু যাচাই, যাতে অর্ডার
@@ -4688,6 +4689,20 @@ function markInvalid(fieldId, bad){
   $(fieldId).classList.toggle("invalid", bad);
   return !bad;
 }
+/* ঠিকানা ও নির্দেশনার বক্স হাতে টেনে বড় ছোট করা যাবে না,
+   লেখা বেশি হলে বক্স নিজে নিজে বড় হবে */
+function autoGrowTextarea(el){
+  if(!el) return;
+  el.style.height = "auto";
+  el.style.height = Math.max(76, el.scrollHeight) + "px";
+}
+function autoGrowAllTextareas(){
+  autoGrowTextarea($("inAddr"));
+  autoGrowTextarea($("inNote"));
+}
+["inAddr","inNote"].forEach(function(id){
+  $(id).addEventListener("input", function(){ autoGrowTextarea(this); });
+});
 ["inName","inPhone","inAddr","inNote"].forEach(function(id){
   $(id).addEventListener("input", function(){
     if(id === "inPhone") phoneConfirmedFor = "";
