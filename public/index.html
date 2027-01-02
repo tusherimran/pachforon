@@ -3110,9 +3110,12 @@ function areaSub(a){
   return "";
 }
 function sortedAreas(){
-  /* এরিয়া বর্ণানুক্রমে সাজানো, যাতে নাম ধরে খুঁজে পাওয়া সহজ হয় */
+  /* এরিয়া ডেলিভারি চার্জ অনুযায়ী কম থেকে বেশি সাজানো,
+     একই চার্জের এরিয়াগুলো নিজেদের মধ্যে বর্ণানুক্রমে */
   return S.areas.slice().sort(function(x, y){
-    return String(x.name).localeCompare(String(y.name), "bn");
+    var cx = (x.override !== null && isFinite(x.override)) ? +x.override : 0;
+    var cy = (y.override !== null && isFinite(y.override)) ? +y.override : 0;
+    return (cx - cy) || String(x.name).localeCompare(String(y.name), "bn");
   });
 }var lastCartRemovedAt = 0;
 var lastCartPriceChangedAt = 0;
