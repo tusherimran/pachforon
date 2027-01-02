@@ -780,8 +780,10 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 .area-chevron svg{width:22px;height:22px;display:block}
 #fArea.area-open .area-chevron{transform:translateY(-50%) rotate(180deg)}
 .area-list{
-  display:none;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;
-  background:var(--bg2);max-height:min(54dvh,430px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  display:none;position:absolute;left:18px;right:18px;z-index:5;
+  border:1.5px solid var(--orange);border-radius:14px;
+  background:var(--bg2);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  box-shadow:0 24px 50px rgba(0,0,0,.6);
   -webkit-overflow-scrolling:touch;
 }
 .area-list.open{display:block}
@@ -3971,6 +3973,16 @@ function syncAreaInput(){
 }
 var areaTyping = false;
 var areaOpenedAt = 0;
+function positionAreaList(){
+  var list = $("areaList"), drawerEl = $("drawer");
+  if(list.parentNode !== drawerEl) drawerEl.appendChild(list);
+  var picker = document.querySelector(".area-picker");
+  var dRect = drawerEl.getBoundingClientRect();
+  var pRect = picker.getBoundingClientRect();
+  var top = pRect.bottom - dRect.top + 8;
+  list.style.top = top + "px";
+  list.style.bottom = "12px";
+}
 function setAreaListOpen(open){
   if(open && !$("areaList").classList.contains("open")) areaOpenedAt = Date.now();
   if(!open){
@@ -3979,6 +3991,7 @@ function setAreaListOpen(open){
     $("areaSearch").readOnly = true;
   }
   $("areaList").classList.toggle("open", !!open);
+  if(open) positionAreaList();
   $("fArea").classList.toggle("area-open", !!open);
   $("areaSearch").setAttribute("aria-expanded", open ? "true" : "false");
 }
@@ -4044,10 +4057,13 @@ document.querySelector(".area-picker").addEventListener("click", function(e){
     $("areaSearch").focus();
     return;
   }
-  openAreaList(true);
   if(!wasOpen){
-    try{ $("fArea").scrollIntoView({ block:"start", behavior:"smooth" }); }catch(err){}
+    var bodyEl = document.querySelector(".drawer-body");
+    if(bodyEl){
+      bodyEl.scrollTop += $("fArea").getBoundingClientRect().top - bodyEl.getBoundingClientRect().top - 8;
+    }
   }
+  openAreaList(true);
 });
 $("areaSearch").addEventListener("input", function(){
   if(selectedAreaId && this.value.trim() !== selectedAreaLabel()) selectedAreaId = "";
@@ -4057,6 +4073,9 @@ $("areaSearch").addEventListener("input", function(){
   setAreaListOpen(true);
   updateAreaInfo();
   saveCartDraft();
+});
+window.addEventListener("resize", function(){
+  if($("areaList").classList.contains("open")) positionAreaList();
 });
 $("areaSearch").addEventListener("keydown", function(e){
   if(e.key === "Escape") setAreaListOpen(false);
@@ -4085,7 +4104,7 @@ $("areaClear").addEventListener("click", function(){
   saveCartDraft();
 });
 document.addEventListener("click", function(e){
-  if(!e.target.closest("#fArea")) setAreaListOpen(false);
+  if(!e.target.closest("#fArea") && !e.target.closest("#areaList")) setAreaListOpen(false);
 });
 
 
