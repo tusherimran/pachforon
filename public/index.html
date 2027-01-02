@@ -771,7 +771,7 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 #fArea.area-open .area-chevron{transform:translateY(-50%) rotate(180deg)}
 .area-list{
   display:none;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;
-  background:var(--bg2);max-height:272px;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg2);max-height:min(54dvh,430px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   -webkit-overflow-scrolling:touch;
 }
 .area-list.open{display:block}
@@ -1363,7 +1363,7 @@ function localImageUrl(url){
       <div class="field" id="fArea">
         <label for="areaSearch">ডেলিভারি এরিয়া <span class="req">*</span></label>
         <div class="area-picker">
-          <input id="areaSearch" type="text" placeholder="ডেলিভারি এরিয়া সিলেক্ট করুন" autocomplete="off" aria-label="ডেলিভারি এরিয়া সিলেক্ট করুন অথবা নাম লিখে খুঁজুন" aria-haspopup="listbox" aria-controls="areaList" aria-expanded="false">
+          <input id="areaSearch" type="text" readonly placeholder="ডেলিভারি এরিয়া সিলেক্ট করুন" autocomplete="off" aria-label="ডেলিভারি এরিয়া সিলেক্ট করুন অথবা নাম লিখে খুঁজুন" aria-haspopup="listbox" aria-controls="areaList" aria-expanded="false">
           <button type="button" class="area-clear" id="areaClear" aria-label="বাছাই মুছুন">✕</button>
           <span class="area-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"></polyline></svg></span>
         </div>
@@ -3088,10 +3088,9 @@ function areaSub(a){
   return "";
 }
 function sortedAreas(){
+  /* এরিয়া বর্ণানুক্রমে সাজানো, যাতে নাম ধরে খুঁজে পাওয়া সহজ হয় */
   return S.areas.slice().sort(function(x, y){
-    var cx = (x.override !== null && isFinite(x.override)) ? +x.override : 0;
-    var cy = (y.override !== null && isFinite(y.override)) ? +y.override : 0;
-    return (cx - cy) || String(x.name).localeCompare(String(y.name), "bn");
+    return String(x.name).localeCompare(String(y.name), "bn");
   });
 }var lastCartRemovedAt = 0;
 var lastCartPriceChangedAt = 0;
@@ -3926,7 +3925,15 @@ function syncAreaInput(){
   else if(document.activeElement !== input && !pendingSavedAreaId) input.value = "";
   $("areaClear").style.display = input.value ? "flex" : "none";
 }
+var areaTyping = false;
+var areaOpenedAt = 0;
 function setAreaListOpen(open){
+  if(open && !$("areaList").classList.contains("open")) areaOpenedAt = Date.now();
+  if(!open){
+    /* লিস্ট বন্ধ হলে আবার প্রথম চাপে কিবোর্ড উঠবে না */
+    areaTyping = false;
+    $("areaSearch").readOnly = true;
+  }
   $("areaList").classList.toggle("open", !!open);
   $("fArea").classList.toggle("area-open", !!open);
   $("areaSearch").setAttribute("aria-expanded", open ? "true" : "false");
@@ -3974,7 +3981,19 @@ $("areaSearch").addEventListener("focus", function(){
    ডাউনওয়ার্ড মার্কের উপর ক্লিক করলেও। মুছুন বাটন আলাদা। */
 document.querySelector(".area-picker").addEventListener("click", function(e){
   if(e.target.closest("#areaClear")) return;
+  var wasOpen = $("areaList").classList.contains("open");
+  if(wasOpen && !areaTyping && Date.now() - areaOpenedAt > 700){
+    /* লিস্ট খোলা অবস্থায় বক্সে আবার চাপ দিলে নাম লিখে খোঁজা যাবে,
+       তখনই শুধু কিবোর্ড উঠবে */
+    areaTyping = true;
+    $("areaSearch").readOnly = false;
+    $("areaSearch").focus();
+    return;
+  }
   openAreaList(true);
+  if(!wasOpen){
+    try{ $("fArea").scrollIntoView({ block:"start", behavior:"smooth" }); }catch(err){}
+  }
 });
 $("areaSearch").addEventListener("input", function(){
   if(selectedAreaId && this.value.trim() !== selectedAreaLabel()) selectedAreaId = "";
@@ -3995,6 +4014,7 @@ $("areaList").addEventListener("click", function(e){
   pendingSavedAreaId = "";
   $("fArea").classList.remove("invalid");
   setAreaListOpen(false);
+  $("areaSearch").blur();
   syncAreaInput();
   renderAreaList();
   updateAreaInfo();
